@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "844321758000",
+    "project_id": "night-ko",
+    "storage_bucket": "night-ko.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:844321758000:android:0dbf506ea8d133dc9506f5",
+        "android_client_info": {
+          "package_name": "app.nightko"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgpJJdipX8LFHIZauQLnnuHrfblWzN6Vs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:844321758000:android:6122c2b98f8f07ee9506f5",
+        "android_client_info": {
+          "package_name": "app.nightko.test"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgpJJdipX8LFHIZauQLnnuHrfblWzN6Vs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

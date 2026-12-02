@@ -1,0 +1,12 @@
+name: night_ko
+description: Night KO – Fight Start Alarm
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - common
+  - domain
+  - data
+  - presentation

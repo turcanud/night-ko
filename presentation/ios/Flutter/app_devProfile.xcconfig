@@ -1,0 +1,6 @@
+#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
+#include "Generated.xcconfig"
+
+ASSET_PREFIX=app_dev
+BUNDLE_NAME=Night KO Dev
+BUNDLE_DISPLAY_NAME=Night KO Dev

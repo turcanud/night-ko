@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "configurations": [
+    {
+      "name": "dev (app_dev | debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "${workspaceFolder}/presentation/lib/main.dart",
+      "cwd": "${workspaceFolder}/presentation",
+      "args": ["--flavor", "app_dev"],
+      "flutterMode": "debug"
+    },
+    {
+      "name": "test (app_test | profile)",
+      "request": "launch",
+      "type": "dart",
+      "program": "${workspaceFolder}/presentation/lib/main.dart",
+      "cwd": "${workspaceFolder}/presentation",
+      "args": ["--flavor", "app_test"],
+      "flutterMode": "profile"
+    },
+    {
+      "name": "release (app_prod | release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "${workspaceFolder}/presentation/lib/main.dart",
+      "cwd": "${workspaceFolder}/presentation",
+      "args": ["--flavor", "app_prod"],
+      "flutterMode": "release"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Shared lint config for the whole workspace.
+# Pure-Dart packages include this directly; presentation layers flutter_lints on top.
+include: package:lints/recommended.yaml
+
+# The one line length for every formatter run — the IDE, `make format`, CI, agents.
+formatter:
+  page_width: 120
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.config.dart"
+
+# Add workspace-wide rules here once, not per-package.
+linter:
+  rules:
+    avoid_print: true
