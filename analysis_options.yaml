@@ -8,11 +8,18 @@ formatter:
 
 analyzer:
   exclude:
+    - "**/build/**"
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "**/*.config.dart"
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
 
 # Add workspace-wide rules here once, not per-package.
 linter:
   rules:
     avoid_print: true
+    discarded_futures: true
+    unawaited_futures: true

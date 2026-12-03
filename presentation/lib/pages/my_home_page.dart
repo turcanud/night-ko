@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../flavors.dart';
@@ -13,3 +14,6 @@ class MyHomePage extends StatelessWidget {
     );
   }
 }
+
+@Preview(name: 'Home page')
+Widget homePagePreview() => const MyHomePage();
