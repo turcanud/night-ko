@@ -8,6 +8,8 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  flutter:
+    sdk: flutter
   path: ^1.9.0
 
 dev_dependencies:
