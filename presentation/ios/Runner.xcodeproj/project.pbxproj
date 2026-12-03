@@ -311,7 +311,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"$CONFIGURATION\" == \"Debug-app_test\" ] || [ \"$CONFIGURATION\" == \"Release-app_test\" ]; then\n  cp Runner/app_test/GoogleService-Info.plist Runner/GoogleService-Info.plist\nelif [ \"$CONFIGURATION\" == \"Debug-app_prod\" ] || [ \"$CONFIGURATION\" == \"Release-app_prod\" ]; then\n  cp Runner/app_prod/GoogleService-Info.plist Runner/GoogleService-Info.plist\nfi\n\n";
+			shellScript = "cp \"Runner/${CONFIGURATION#*-}/GoogleService-Info.plist\" \"Runner/GoogleService-Info.plist\"\n";
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;
