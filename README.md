@@ -7,6 +7,42 @@ Flutter app for Android and iOS, organized as a Pub workspace:
 - `data`: external services and persistence.
 - `presentation`: Flutter app and UI.
 
+## Architecture
+
+Dependencies point inward: `presentation` may use `data`, `domain`, and `common`; `data` may use `domain` and `common`; `domain` contains business rules without Flutter or infrastructure dependencies. `common` is only for utilities shared by multiple packages, not a home for feature code.
+
+The workspace uses feature-first modules:
+
+```text
+common/lib/
+├── config/api_url.dart          # Compile-time endpoint parsing
+└── logging/logger.dart          # Debug-only console logging
+domain/lib/
+└── app_info/app_info.dart       # Entity and repository contract
+data/lib/
+└── app_info/local_app_info_repository.dart
+presentation/lib/
+├── main.dart                    # Entry point only
+├── app/
+│   ├── bootstrap.dart           # Firebase, Riverpod, and dependency composition
+│   ├── app.dart                 # Root app and router lifecycle
+│   └── app_router.dart          # Top-level routes
+├── core/
+│   └── config/                  # Environment and app-wide configuration
+└── features/
+    └── home/presentation/
+        ├── pages/               # Feature screens
+        └── providers/           # Feature state and injected dependencies
+```
+
+The app-info flow demonstrates the boundary: the home page watches a Riverpod provider, the provider depends on domain's `AppInfoRepository`, and bootstrap injects data's `LocalAppInfoRepository`. The UI never constructs or imports the concrete repository.
+
+Add `widgets/` and `providers/` inside a feature only when it needs them. Keep feature-specific state and providers beside that feature; reserve `shared/` and `common` for code with at least one real cross-feature consumer. Do not import one feature's UI or providers from another feature.
+
+Riverpod is the dependency-injection mechanism. Define business-facing interfaces in `domain`, implement persistence and external services in `data`, and select implementations in `app/bootstrap.dart` or feature providers. Widgets should depend on providers and domain interfaces rather than constructing databases, API clients, or repositories. Use provider overrides for local-database selection and test doubles.
+
+For domain and data, add feature directories such as `domain/lib/alarms/` and `data/lib/alarms/` with their implementations. Do not create empty repository, service, model, or use-case layers before a feature requires them.
+
 ## Setup
 
 Install FVM, Xcode, and the Android SDK, then run:
@@ -21,9 +57,9 @@ make check
 
 The native flavor and Dart `Flavor` select the same environment. The app defaults to `app_dev` when no native flavor is supplied.
 
-- `app_dev`: development configuration, console logging, and a debug flavor banner. Crashlytics collection is disabled.
-- `app_test`: test Firebase project and Crashlytics collection without development logging or a flavor banner.
-- `app_prod`: production Firebase project and Crashlytics collection without development logging or a flavor banner.
+- `app_dev`: development configuration and console logging. Crashlytics collection is disabled.
+- `app_test`: test Firebase project and Crashlytics collection without development logging.
+- `app_prod`: production Firebase project and Crashlytics collection without development logging.
 
 Run an environment from `presentation`:
 

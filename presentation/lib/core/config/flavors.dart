@@ -1,6 +1,6 @@
 // ignore_for_file: constant_identifier_names
 
-import 'package:common/api_url.dart';
+import 'package:common/config/api_url.dart';
 
 enum Flavor { app_dev, app_test, app_prod }
 
@@ -22,8 +22,6 @@ class F {
         return 'Night KO';
     }
   }
-
-  static bool get showFlavorBanner => appFlavor == Flavor.app_dev;
 
   static bool get enableLogging => appFlavor == Flavor.app_dev;
 

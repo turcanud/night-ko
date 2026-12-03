@@ -1,5 +1,5 @@
 name: common
-description: A sample command-line application.
+description: Shared configuration and utilities.
 version: 1.0.0
 publish_to: none
 resolution: workspace
@@ -10,7 +10,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  path: ^1.9.0
 
 dev_dependencies:
   lints: ^6.0.0

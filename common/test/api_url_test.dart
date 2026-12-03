@@ -1,4 +1,4 @@
-import 'package:common/api_url.dart';
+import 'package:common/config/api_url.dart';
 import 'package:test/test.dart';
 
 void main() {

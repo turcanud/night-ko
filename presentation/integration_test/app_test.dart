@@ -2,7 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:presentation/flavors.dart';
+import 'package:presentation/core/config/flavors.dart';
 import 'package:presentation/main.dart' as app;
 
 void main() {

@@ -1,5 +1,5 @@
 name: data
-description: A sample command-line application.
+description: External services and persistence.
 version: 1.0.0
 publish_to: none
 resolution: workspace
@@ -7,13 +7,11 @@ resolution: workspace
 environment:
   sdk: ^3.14.0
 
-# Add regular dependencies here.
 dependencies:
   common:
     path: ../common
   domain:
     path: ../domain
-  path: ^1.9.0
 
 dev_dependencies:
   lints: ^6.0.0

@@ -1,8 +1,16 @@
-import 'package:common/api_url.dart';
+import 'package:common/config/api_url.dart';
+import 'package:domain/app_info/app_info.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presentation/app.dart';
-import 'package:presentation/flavors.dart';
+import 'package:presentation/app/app.dart';
+import 'package:presentation/core/config/flavors.dart';
+import 'package:presentation/features/home/presentation/providers/app_info_provider.dart';
+
+Widget buildTestApp({Key? key}) => ProviderScope(
+  overrides: [appInfoProvider.overrideWithValue(AppInfo(name: F.title))],
+  child: App(key: key),
+);
 
 void main() {
   tearDown(() => F.appFlavor = Flavor.app_dev);
@@ -25,7 +33,6 @@ void main() {
     for (final flavor in Flavor.values) {
       F.appFlavor = flavor;
 
-      expect(F.showFlavorBanner, flavor == Flavor.app_dev);
       expect(F.enableLogging, flavor == Flavor.app_dev);
       expect(F.enableCrashReporting, flavor != Flavor.app_dev);
     }
@@ -40,22 +47,22 @@ void main() {
     expect(F.apiBaseUrl, ApiUrl.parse(ApiUrl.prod));
   });
 
-  testWidgets('dev shows its flavor banner and home page', (tester) async {
+  testWidgets('dev shows its home page', (tester) async {
     F.appFlavor = Flavor.app_dev;
 
-    await tester.pumpWidget(const App());
+    await tester.pumpWidget(buildTestApp());
 
-    expect(find.byWidgetPredicate((widget) => widget is Banner && widget.message == 'app_dev'), findsOneWidget);
     expect(find.text('Hello Night KO Dev'), findsOneWidget);
+    expect(find.byType(Banner), findsNothing);
   });
 
-  testWidgets('test and prod hide their flavor banners', (tester) async {
+  testWidgets('test and prod show their home pages', (tester) async {
     for (final flavor in [Flavor.app_test, Flavor.app_prod]) {
       F.appFlavor = flavor;
 
-      await tester.pumpWidget(App(key: ValueKey(flavor)));
+      await tester.pumpWidget(buildTestApp(key: ValueKey(flavor)));
+      await tester.pumpAndSettle();
 
-      expect(find.byWidgetPredicate((widget) => widget is Banner && widget.message == flavor.name), findsNothing);
       expect(find.text('Hello ${F.title}'), findsOneWidget);
     }
   });
