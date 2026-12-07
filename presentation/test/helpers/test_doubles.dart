@@ -121,6 +121,8 @@ final class FakeNotifications implements AlertNotificationService {
   @override
   Future<void> showStartingSoon(FightAlert alert) async => shown.add(alert);
   @override
+  Future<void> showUpNext(FightAlert alert) async => shown.add(alert);
+  @override
   Future<void> cancelEarly(int fightId) async {}
   @override
   Future<void> cancelStartingSoon(int fightId) async {}

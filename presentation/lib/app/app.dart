@@ -85,7 +85,8 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
         .read(alertsControllerProvider)
         .alerts
         .any((alert) => alert.fight.timingState != TimingState.finished);
-    _poller.start(hasActiveAlerts: hasActiveAlerts);
+    final live = ref.read(eventControllerProvider).event?.status.toLowerCase() == 'live';
+    _poller.start(hasActiveAlerts: hasActiveAlerts, live: live);
   }
 
   @override
@@ -96,6 +97,7 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
       if (next.selectedOrganization != null) unawaited(_refreshLive(loadNext: true));
     });
     ref.listen(alertsControllerProvider, (_, _) => _syncPolling());
+    ref.listen(eventControllerProvider.select((state) => state.event?.status), (_, _) => _syncPolling());
     return MaterialApp.router(
       title: F.title,
       theme: buildNightKoTheme(),

@@ -66,7 +66,71 @@ void main() {
       await coordinator().reconcile([testAlert(state: state, openedAt: DateTime.utc(2026, 12, 5, 18, 3))]);
     }
     expect(notifications.shown, isEmpty);
-    expect(notifications.cancelledAll, hasLength(2));
+    expect(notifications.cancelledAll, hasLength(1)); // finished only
+  });
+
+  test('unknown state keeps the scheduled early reminder and sends nothing new', () async {
+    await coordinator().reconcile([testAlert()]);
+    await coordinator().reconcile([testAlert(state: TimingState.unknown)]);
+
+    expect(notifications.scheduled, hasLength(1));
+    expect(notifications.cancelledEarly, isEmpty);
+    expect(notifications.cancelledStarting, isEmpty);
+    expect(notifications.cancelledAll, isEmpty);
+    expect(notifications.shown, isEmpty);
+  });
+
+  test('a vanished alert (scratched bout) loses its pending notifications and keys', () async {
+    final a = testAlert();
+    final b = testAlert(id: 13308);
+    await coordinator().reconcile([a, b]);
+
+    await coordinator().reconcile([b]);
+
+    expect(notifications.cancelledAll, [a.fight.id]);
+    expect(preferences.getKeys().where((key) => key.contains('.${a.fight.id}.')), isEmpty);
+    expect(preferences.getKeys().where((key) => key.contains('.${b.fight.id}.')), hasLength(1));
+  });
+
+  test('up next cancels the early reminder and notifies once across refreshes and restarts', () async {
+    await coordinator().reconcile([testAlert()]);
+    final upNext = testAlert(previousOverAt: DateTime.utc(2026, 12, 5, 17, 50));
+
+    await coordinator().reconcile([upNext]);
+    await coordinator().reconcile([upNext]);
+    await coordinator().reconcile([upNext]); // fresh coordinator = simulated restart
+
+    expect(notifications.upNext, hasLength(1));
+    expect(notifications.cancelledEarly, contains(upNext.fight.id));
+    expect(preferences.getBool('night_ko.notified.up_next.13307.2026-12-05T17:50:00.000Z'), isTrue);
+
+    // A corrected milestone is a new key: notify again, once.
+    final corrected = testAlert(previousOverAt: DateTime.utc(2026, 12, 5, 17, 52));
+    await coordinator().reconcile([corrected]);
+    await coordinator().reconcile([corrected]);
+    expect(notifications.upNext, hasLength(2));
+  });
+
+  test('no up next without previous_fight_over_at; starting soon still notifies once after up next', () async {
+    await coordinator().reconcile([testAlert()]);
+    expect(notifications.upNext, isEmpty);
+
+    await coordinator().reconcile([testAlert(previousOverAt: DateTime.utc(2026, 12, 5, 17, 50))]);
+    final soon = testAlert(
+      state: TimingState.startingSoon,
+      openedAt: DateTime.utc(2026, 12, 5, 17, 58),
+      previousOverAt: DateTime.utc(2026, 12, 5, 17, 50),
+    );
+    await coordinator().reconcile([soon]);
+    await coordinator().reconcile([soon]);
+    expect(notifications.upNext, hasLength(1));
+    expect(notifications.shown, hasLength(1));
+
+    await coordinator().reconcile([
+      testAlert(state: TimingState.live, previousOverAt: DateTime.utc(2026, 12, 5, 17, 50)),
+    ]);
+    expect(notifications.cancelledStarting, [soon.fight.id]); // live clears the shared dynamic slot
+    expect(notifications.upNext, hasLength(1));
   });
 
   test('denied permission does not consume the walkout deduplication key', () async {
@@ -101,6 +165,7 @@ final class FakeNotifications implements AlertNotificationService {
   bool enabled = true;
   final scheduled = <FightAlert>[];
   final shown = <FightAlert>[];
+  final upNext = <FightAlert>[];
   final cancelledEarly = <int>[];
   final cancelledStarting = <int>[];
   final cancelledAll = <int>[];
@@ -123,6 +188,8 @@ final class FakeNotifications implements AlertNotificationService {
   @override
   Future<void> showStartingSoon(FightAlert alert) async => shown.add(alert);
   @override
+  Future<void> showUpNext(FightAlert alert) async => upNext.add(alert);
+  @override
   Future<void> cancelEarly(int fightId) async => cancelledEarly.add(fightId);
   @override
   Future<void> cancelStartingSoon(int fightId) async => cancelledStarting.add(fightId);
@@ -130,10 +197,16 @@ final class FakeNotifications implements AlertNotificationService {
   Future<void> cancelAll(int fightId) async => cancelledAll.add(fightId);
 }
 
-FightAlert testAlert({int minutes = 15, TimingState state = TimingState.scheduled, DateTime? openedAt}) {
+FightAlert testAlert({
+  int id = 13307,
+  int minutes = 15,
+  TimingState state = TimingState.scheduled,
+  DateTime? openedAt,
+  DateTime? previousOverAt,
+}) {
   final segmentStart = DateTime.utc(2026, 12, 5, 18);
   final fight = Fight(
-    id: 13307,
+    id: id,
     eventId: 1352,
     fightOrder: 1,
     status: state == TimingState.finished ? 'Final' : 'Upcoming',
@@ -172,6 +245,7 @@ FightAlert testAlert({int minutes = 15, TimingState state = TimingState.schedule
     fightOverAt: null,
     completedAt: null,
     timingState: state,
+    previousFightOverAt: previousOverAt,
   );
   return FightAlert(
     fight: fight,

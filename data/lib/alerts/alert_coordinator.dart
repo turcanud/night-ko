@@ -12,17 +12,24 @@ final class AlertCoordinator {
   final SharedPreferences _preferences;
   final DateTime Function() _clock;
 
-  /// [alerts] must be the device's full alert list: dedup keys of fights not in it are pruned.
+  /// [alerts] must be the device's full alert list: fights not in it (deleted, or scratched server-side)
+  /// lose their dedup keys and pending notifications.
   Future<void> reconcile(List<FightAlert> alerts, {bool reschedule = false}) async {
     // The Workmanager isolate writes dedup keys behind this instance's in-memory cache.
     // ponytail: no cross-isolate lock; a foreground and background reconcile in the same instant can still both notify.
     await _preferences.reload();
     final ids = {for (final alert in alerts) '${alert.fight.id}'};
+    final vanished = <String>{};
     for (final key in _preferences.getKeys()) {
       final parts = key.split('.'); // night_ko.<scheduled|notified>.<kind>.<fightId>.<timestamp>
-      if (parts.length > 3 && parts[0] == 'night_ko' && const {'scheduled', 'notified'}.contains(parts[1])) {
-        if (!ids.contains(parts[3])) await _preferences.remove(key);
-      }
+      if (parts.length < 4 || parts[0] != 'night_ko' || !const {'scheduled', 'notified'}.contains(parts[1])) continue;
+      if (ids.contains(parts[3])) continue;
+      await _preferences.remove(key);
+      vanished.add(parts[3]);
+    }
+    for (final id in vanished) {
+      final fightId = int.tryParse(id);
+      if (fightId != null) await _notifications.cancelAll(fightId);
     }
     for (final alert in alerts) {
       await _reconcile(alert, reschedule: reschedule);
@@ -32,24 +39,37 @@ final class AlertCoordinator {
   Future<void> _reconcile(FightAlert alert, {required bool reschedule}) async {
     final fight = alert.fight;
     switch (fight.timingState) {
+      case TimingState.scheduled when fight.previousFightOverAt != null:
+        await _notifications.cancelEarly(fight.id);
+        final key = _dynamicKey('up_next', fight.id, fight.previousFightOverAt!);
+        await _notifyOnce(key, () => _notifications.showUpNext(alert));
       case TimingState.scheduled:
         await _scheduleEarly(alert, reschedule: reschedule);
       case TimingState.startingSoon:
         await _notifications.cancelEarly(fight.id);
         final openedAt = fight.fightOpenAt;
         if (openedAt == null) return;
-        final key = _startingSoonKey(fight.id, openedAt);
-        if (_preferences.getBool(key) ?? false) return;
-        if (!await _notifications.isEnabled) return;
-        await _notifications.showStartingSoon(alert);
-        await _preferences.setBool(key, true);
+        await _notifyOnce(
+          _dynamicKey('starting_soon', fight.id, openedAt),
+          () => _notifications.showStartingSoon(alert),
+        );
       case TimingState.live:
         await _notifications.cancelEarly(fight.id);
         await _notifications.cancelStartingSoon(fight.id);
       case TimingState.finished:
-      case TimingState.unknown:
         await _notifications.cancelAll(fight.id);
+      case TimingState.unknown:
+        // A state this build doesn't know must not wipe the user's reminders; it just sends nothing new.
+        break;
     }
+  }
+
+  /// Shows a dynamic notification once per [key]. A denied permission does not consume the key.
+  Future<void> _notifyOnce(String key, Future<void> Function() show) async {
+    if (_preferences.getBool(key) ?? false) return;
+    if (!await _notifications.isEnabled) return;
+    await show();
+    await _preferences.setBool(key, true);
   }
 
   Future<void> _scheduleEarly(FightAlert alert, {required bool reschedule}) async {
@@ -76,6 +96,6 @@ final class AlertCoordinator {
   static String _earlyKey(FightAlert alert) =>
       'night_ko.scheduled.early.${alert.fight.id}.${Json.dateToJson(alert.remindAt)}';
 
-  static String _startingSoonKey(int fightId, DateTime openedAt) =>
-      'night_ko.notified.starting_soon.$fightId.${Json.dateToJson(openedAt)}';
+  static String _dynamicKey(String kind, int fightId, DateTime at) =>
+      'night_ko.notified.$kind.$fightId.${Json.dateToJson(at)}';
 }

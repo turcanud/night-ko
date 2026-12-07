@@ -8,18 +8,22 @@ final class RefreshPoller {
   Timer? _timer;
   bool _started = false;
   bool _activeAlerts = false;
+  bool _live = false;
   bool _running = false;
   bool _disposed = false;
   int _failures = 0;
 
+  static const liveInterval = Duration(seconds: 30);
   static const activeInterval = Duration(seconds: 60);
   static const idleInterval = Duration(minutes: 5);
   static const maximumBackoff = Duration(minutes: 15);
 
-  void start({required bool hasActiveAlerts}) {
+  /// [live]: the open event is live; with active alerts that polls at [liveInterval], matching the backend sync.
+  void start({required bool hasActiveAlerts, bool live = false}) {
     if (_disposed) return;
-    if (_started && _activeAlerts == hasActiveAlerts) return;
+    if (_started && _activeAlerts == hasActiveAlerts && _live == live) return;
     _activeAlerts = hasActiveAlerts;
+    _live = live;
     _started = true;
     _failures = 0;
     _schedule(_baseInterval);
@@ -44,6 +48,7 @@ final class RefreshPoller {
     _timer = null;
     _started = false;
     _activeAlerts = false;
+    _live = false;
     _failures = 0;
   }
 
@@ -63,7 +68,11 @@ final class RefreshPoller {
     }
   }
 
-  Duration get _baseInterval => _activeAlerts ? activeInterval : idleInterval;
+  Duration get _baseInterval => !_activeAlerts
+      ? idleInterval
+      : _live
+      ? liveInterval
+      : activeInterval;
 
   Duration get _nextInterval {
     if (_failures == 0) return _baseInterval;

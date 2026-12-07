@@ -107,6 +107,17 @@ final class LocalAlertNotificationService implements AlertNotificationService {
     );
   }
 
+  @override
+  Future<void> showUpNext(FightAlert alert) async {
+    final body = '${alert.fight.matchup} is next — the previous bout just ended.';
+    await _plugin.show(
+      id: startingSoonNotificationId(alert.fight.id),
+      title: 'Up next',
+      body: body,
+      notificationDetails: _details(body),
+    );
+  }
+
   NotificationDetails _details(String body) => NotificationDetails(
     android: AndroidNotificationDetails(
       'night_ko.fight_alerts',

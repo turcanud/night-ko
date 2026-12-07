@@ -29,6 +29,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MainShell), findsOneWidget);
-    expect(find.byType(FightListTile), findsWidgets);
+    // Between cards the backend answers 404 "No upcoming event": the empty state, never an error.
+    final hasCard = find.byType(FightListTile).evaluate().isNotEmpty;
+    expect(hasCard || find.text('No upcoming event').evaluate().isNotEmpty, isTrue);
+    expect(find.text('Fight card unavailable'), findsNothing);
   });
 }

@@ -100,6 +100,7 @@ class _TimingChip extends StatelessWidget {
     final color = switch (fight.timingState) {
       TimingState.live => Colors.redAccent,
       TimingState.startingSoon => Colors.orangeAccent,
+      _ when fight.isUpNext => Colors.orangeAccent,
       TimingState.finished => Colors.greenAccent,
       _ => Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
     };

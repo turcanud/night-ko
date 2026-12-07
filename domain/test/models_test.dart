@@ -114,4 +114,21 @@ void main() {
     expect(fight.timingState, TimingState.unknown);
     expect(fight.toJson()['timing_state'], 'unknown');
   });
+
+  test('previous_fight_over_at: absent or null keeps scheduled, set makes it up next', () {
+    expect(Fight.fromJson(fightJson).previousFightOverAt, isNull);
+    expect(Fight.fromJson({...fightJson, 'previous_fight_over_at': null}).isUpNext, isFalse);
+
+    final upNext = Fight.fromJson({...fightJson, 'previous_fight_over_at': '2026-12-05T15:10:46Z'});
+    expect(upNext.previousFightOverAt, DateTime.utc(2026, 12, 5, 15, 10, 46));
+    expect(upNext.timingLabel, 'Up next');
+    expect(Fight.fromJson(upNext.toJson()).previousFightOverAt, upNext.previousFightOverAt);
+
+    final finished = Fight.fromJson({
+      ...fightJson,
+      'previous_fight_over_at': '2026-12-05T15:10:46Z',
+      'timing_state': 'finished',
+    });
+    expect(finished.isUpNext, isFalse);
+  });
 }

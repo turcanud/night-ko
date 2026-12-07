@@ -58,4 +58,32 @@ void main() {
       poller.dispose();
     });
   });
+
+  test('polls every 30 s while live with active alerts; toggling live reschedules exactly one timer', () {
+    fakeAsync((async) {
+      var calls = 0;
+      final poller = RefreshPoller(() async => calls++);
+      poller.start(hasActiveAlerts: true);
+      async.elapse(const Duration(seconds: 30));
+      expect(calls, 0);
+
+      poller.start(hasActiveAlerts: true, live: true);
+      expect(async.pendingTimers, hasLength(1));
+      async.elapse(const Duration(seconds: 30));
+      expect(calls, 1);
+      async.elapse(const Duration(seconds: 30));
+      expect(calls, 2);
+
+      poller.start(hasActiveAlerts: true, live: true); // unchanged flags: no reschedule
+      expect(async.pendingTimers, hasLength(1));
+
+      poller.start(hasActiveAlerts: false, live: true); // live without active alerts idles
+      expect(async.pendingTimers, hasLength(1));
+      async.elapse(const Duration(minutes: 4, seconds: 59));
+      expect(calls, 2);
+      async.elapse(const Duration(seconds: 1));
+      expect(calls, 3);
+      poller.dispose();
+    });
+  });
 }

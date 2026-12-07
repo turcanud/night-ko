@@ -45,6 +45,7 @@ final class Fight {
     required this.fightOverAt,
     required this.completedAt,
     required this.timingState,
+    this.previousFightOverAt,
   }) : fighters = List.unmodifiable(fighters);
 
   factory Fight.fromJson(Map<String, dynamic> json) => Fight(
@@ -66,6 +67,7 @@ final class Fight {
     fightOverAt: Json.optionalDateTime(json, 'fight_over_at'),
     completedAt: Json.optionalDateTime(json, 'completed_at'),
     timingState: TimingState.parse(Json.required<String>(json, 'timing_state')),
+    previousFightOverAt: Json.optionalDateTime(json, 'previous_fight_over_at'),
   );
 
   final int id;
@@ -87,11 +89,17 @@ final class Fight {
   final DateTime? completedAt;
   final TimingState timingState;
 
+  /// `fight_over_at` of the bout before this one; set means this fight is up next (~9 min before round 1).
+  final DateTime? previousFightOverAt;
+
+  bool get isUpNext => timingState == TimingState.scheduled && previousFightOverAt != null;
+
   String get matchup => fighters.isEmpty ? 'Fight $id' : fighters.map((fighter) => fighter.name).join(' vs ');
 
   String get timingLabel {
     final normalized = status.toLowerCase();
     if (normalized == 'cancelled' || normalized == 'canceled') return 'Cancelled';
+    if (isUpNext) return 'Up next';
     return switch (timingState) {
       TimingState.scheduled => 'Scheduled',
       TimingState.startingSoon => 'Starting soon',
@@ -127,5 +135,6 @@ final class Fight {
     'fight_over_at': fightOverAt == null ? null : Json.dateToJson(fightOverAt!),
     'completed_at': completedAt == null ? null : Json.dateToJson(completedAt!),
     'timing_state': timingState.toJson(),
+    'previous_fight_over_at': previousFightOverAt == null ? null : Json.dateToJson(previousFightOverAt!),
   };
 }

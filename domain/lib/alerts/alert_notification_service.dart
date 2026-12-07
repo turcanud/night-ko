@@ -14,6 +14,9 @@ abstract interface class AlertNotificationService {
 
   Future<void> showStartingSoon(FightAlert alert);
 
+  /// Shares the starting-soon slot: a later starting-soon notification replaces it in place.
+  Future<void> showUpNext(FightAlert alert);
+
   Future<void> cancelEarly(int fightId);
 
   Future<void> cancelStartingSoon(int fightId);
