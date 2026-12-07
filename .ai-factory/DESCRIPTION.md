@@ -51,7 +51,7 @@ Endpoints: `GET /organizations`, `GET /organizations/{slug}/events/next`, `GET /
 
 ## Quality gates
 
-`make check` = format check (page width 120) + `flutter analyze` (strict casts/inference/raw types) + all tests. CI runs it on every push; PRs also build all Android flavors and the iOS simulator app.
+`make check` = format check (page width 120) + `flutter analyze` (strict casts/inference/raw types) + all tests. CI runs only `make check` on pull requests and pushes to main; no native builds.
 
 ## Architecture
 
