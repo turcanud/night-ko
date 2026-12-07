@@ -187,4 +187,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.alerts[passed.fight.id]?.reminderMinutes, 30);
   });
+
+  testWidgets('TBA bouts sit under a CARD TBA header, never a raw TBA', (tester) async {
+    await LocalCache(preferences).writeEvent(
+      testEvent(
+        fights: [
+          testFight(),
+          testFight(id: 2, segment: 'TBA'),
+        ],
+      ),
+      testNow,
+    );
+    await pumpScreen(tester, const EventCardScreen());
+
+    expect(find.text('MAIN'), findsOneWidget);
+    expect(find.text('CARD TBA'), findsOneWidget);
+    expect(find.text('TBA'), findsNothing);
+  });
 }

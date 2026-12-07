@@ -23,6 +23,12 @@ Bouts run from the highest `fight_order` down to `1` (the main event). Lead time
 - When up next or starting soon applies, the pending early reminder is cancelled.
 - Segment start times can move on fight day, so `remind_at` and the scheduled early reminder can change between refreshes.
 
+## TBA segments
+
+Cards weeks out have no segments yet. The backend sends `card_segment: "TBA"` with the event start as the segment start, so an early reminder counts back from the event start. The app shows these bouts under **CARD TBA** and words their reminders as "before event start".
+
+When UFC assigns the segment (or shifts a segment time on fight day), a refresh brings a new `remind_at`. The early reminder is rescheduled once under the same notification ID, so no reminder is left at the old time.
+
 ## Shared dynamic slot
 
 Up next and starting soon use the same notification ID per fight. A later starting-soon notification replaces up next in place, and `live` or `finished` clears the slot. An unknown future timing state keeps any scheduled early reminder and sends nothing new.

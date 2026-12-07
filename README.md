@@ -16,7 +16,7 @@ make check
 
 ## Key Features
 
-- **Next card at a glance** — the upcoming UFC event grouped by card segment, with records, weight classes, and broadcasters
+- **Next card at a glance** — the upcoming UFC event grouped by card segment, with records, weight classes, and broadcasters; moves to the following card once an event is final
 - **Alerts for several fights** — one switch per fight, stored per device on the backend
 - **Early card reminders** — 0–180 minutes before the card segment, scheduled locally
 - **"Fight starting soon"** — one notification when walkouts begin, never repeated

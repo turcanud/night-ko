@@ -11,6 +11,10 @@ import 'package:timezone/timezone.dart' as tz;
 int earlyNotificationId(int fightId) => (fightId * 2) & 0x7fffffff;
 int startingSoonNotificationId(int fightId) => (fightId * 2 + 1) & 0x7fffffff;
 
+String earlyReminderBody(FightAlert alert) =>
+    '${alert.fight.segmentTba ? 'Event' : '${alert.fight.cardSegment} card'} reminder for ${alert.fight.matchup}. '
+    'This is not the exact fight start time.';
+
 final class LocalAlertNotificationService implements AlertNotificationService {
   LocalAlertNotificationService({FlutterLocalNotificationsPlugin? plugin})
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
@@ -84,8 +88,7 @@ final class LocalAlertNotificationService implements AlertNotificationService {
   @override
   Future<void> scheduleEarly(FightAlert alert) async {
     final exact = (await access()).exactAlarms;
-    final body =
-        '${alert.fight.cardSegment} card reminder for ${alert.fight.matchup}. This is not the exact fight start time.';
+    final body = earlyReminderBody(alert);
     await _plugin.zonedSchedule(
       id: earlyNotificationId(alert.fight.id),
       title: 'Night KO card reminder',

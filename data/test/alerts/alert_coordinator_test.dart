@@ -154,6 +154,28 @@ void main() {
     expect(preferences.getKeys(), {'night_ko.device_id'});
   });
 
+  test('a moved remind_at reschedules once under the same ID, including a move back', () async {
+    final t1 = testAlert(); // segment 18:00, 15 min → 17:45
+    final t2 = testAlert(segmentStart: DateTime.utc(2026, 12, 5, 17, 50)); // TBA → Prelims1, or a fight-day shift
+    await coordinator().reconcile([t1]);
+    await coordinator().reconcile([t2]);
+    await coordinator().reconcile([t2]);
+
+    expect(notifications.scheduled.map((alert) => alert.remindAt), [t1.remindAt, t2.remindAt]);
+    expect(notifications.pending, {earlyNotificationId(t1.fight.id): t2.remindAt}); // nothing left at T1
+
+    await coordinator().reconcile([t1]);
+    expect(notifications.pending, {earlyNotificationId(t1.fight.id): t1.remindAt});
+  });
+
+  test('early reminder text never shows a raw TBA segment', () {
+    expect(earlyReminderBody(testAlert()), startsWith('Main card reminder for Israel Adesanya vs Roman Kopylov.'));
+    expect(
+      earlyReminderBody(testAlert(segment: 'TBA')),
+      startsWith('Event reminder for Israel Adesanya vs Roman Kopylov.'),
+    );
+  });
+
   test('notification IDs are stable positive 31-bit values', () {
     expect(earlyNotificationId(13307), earlyNotificationId(13307));
     expect(startingSoonNotificationId(13307), greaterThan(earlyNotificationId(13307)));
@@ -171,6 +193,9 @@ final class FakeNotifications implements AlertNotificationService {
   final cancelledAll = <int>[];
   int permissionRequests = 0;
 
+  /// Pending early reminders by notification ID; scheduling an existing ID replaces it, as the plugin does.
+  final pending = <int, DateTime>{};
+
   @override
   Future<bool> get isEnabled async => enabled;
   @override
@@ -184,17 +209,28 @@ final class FakeNotifications implements AlertNotificationService {
   @override
   Future<void> refreshTimeZone() async {}
   @override
-  Future<void> scheduleEarly(FightAlert alert) async => scheduled.add(alert);
+  Future<void> scheduleEarly(FightAlert alert) async {
+    scheduled.add(alert);
+    pending[earlyNotificationId(alert.fight.id)] = alert.remindAt;
+  }
+
   @override
   Future<void> showStartingSoon(FightAlert alert) async => shown.add(alert);
   @override
   Future<void> showUpNext(FightAlert alert) async => upNext.add(alert);
   @override
-  Future<void> cancelEarly(int fightId) async => cancelledEarly.add(fightId);
+  Future<void> cancelEarly(int fightId) async {
+    cancelledEarly.add(fightId);
+    pending.remove(earlyNotificationId(fightId));
+  }
+
   @override
   Future<void> cancelStartingSoon(int fightId) async => cancelledStarting.add(fightId);
   @override
-  Future<void> cancelAll(int fightId) async => cancelledAll.add(fightId);
+  Future<void> cancelAll(int fightId) async {
+    cancelledAll.add(fightId);
+    pending.remove(earlyNotificationId(fightId));
+  }
 }
 
 FightAlert testAlert({
@@ -203,14 +239,16 @@ FightAlert testAlert({
   TimingState state = TimingState.scheduled,
   DateTime? openedAt,
   DateTime? previousOverAt,
+  String segment = 'Main',
+  DateTime? segmentStart,
 }) {
-  final segmentStart = DateTime.utc(2026, 12, 5, 18);
+  segmentStart ??= DateTime.utc(2026, 12, 5, 18);
   final fight = Fight(
     id: id,
     eventId: 1352,
     fightOrder: 1,
     status: state == TimingState.finished ? 'Final' : 'Upcoming',
-    cardSegment: 'Main',
+    cardSegment: segment,
     cardSegmentStartTime: segmentStart,
     cardSegmentBroadcaster: 'Paramount+',
     weightClass: 'Middleweight',

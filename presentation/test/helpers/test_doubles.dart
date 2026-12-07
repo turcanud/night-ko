@@ -133,6 +133,8 @@ final class FakeNotifications implements AlertNotificationService {
 final class FakeApi implements NightKoApi {
   List<Organization> organizations = const [Organization(slug: 'ufc', name: 'Ultimate Fighting Championship')];
   FightEvent? nextEvent = testEvent();
+  int nextCalls = 0;
+  bool failNext = false;
   final events = <int, FightEvent>{};
   final alerts = <int, FightAlert>{};
   final fights = <int, Fight>{13307: testFight()};
@@ -151,6 +153,8 @@ final class FakeApi implements NightKoApi {
 
   @override
   Future<FightEvent> getNextEvent(String organizationSlug) async {
+    nextCalls++;
+    if (failNext) throw const ApiException('Offline');
     final event = nextEvent;
     if (event == null) throw const ApiException('No upcoming event', statusCode: 404);
     return event;

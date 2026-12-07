@@ -82,8 +82,14 @@ final class AlertCoordinator {
     if (!reschedule && (_preferences.getBool(key) ?? false)) return;
     if (!await _notifications.isEnabled) return;
     if (reschedule) await _notifications.cancelEarly(fightId);
+    // Same notification ID, so a moved remind_at replaces the pending reminder.
     await _notifications.scheduleEarly(alert);
     await _preferences.setBool(key, true);
+    // Forget earlier times, or moving back to one of them would look already scheduled.
+    final prefix = 'night_ko.scheduled.early.$fightId.';
+    for (final old in _preferences.getKeys().where((k) => k.startsWith(prefix) && k != key).toList()) {
+      await _preferences.remove(old);
+    }
   }
 
   Future<void> updateReminder(FightAlert alert) async {

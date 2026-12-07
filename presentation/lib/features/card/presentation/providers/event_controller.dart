@@ -53,6 +53,9 @@ final class EventState {
 class EventController extends Notifier<EventState> {
   Future<void>? _activeRefresh;
 
+  /// The open event came from "next" (startup, organization change), not an explicit event ID.
+  bool _followsNext = false;
+
   @override
   EventState build() {
     try {
@@ -100,12 +103,26 @@ class EventController extends Notifier<EventState> {
     }
     state = state.copyWith(isLoading: state.event == null, isRefreshing: state.event != null, error: null);
     try {
+      final api = ref.read(apiProvider);
       final current = state.event;
-      final event = eventId != null
-          ? await ref.read(apiProvider).getEvent(eventId)
-          : current != null && !loadNext
-          ? await ref.read(apiProvider).getEvent(current.id)
-          : await ref.read(apiProvider).getNextEvent(organization!);
+      final useNext = eventId == null && (current == null || loadNext);
+      if (eventId != null) _followsNext = false;
+      if (useNext) _followsNext = true;
+      var event = eventId != null
+          ? await api.getEvent(eventId)
+          : useNext
+          ? await api.getNextEvent(organization!)
+          : await api.getEvent(current!.id);
+      // A finished "next" event advances to the following card; one opened by ID stays put.
+      String? advanceError;
+      if (!useNext && eventId == null && _followsNext && event.status.toLowerCase() == 'final') {
+        try {
+          event = await api.getNextEvent(organization!);
+        } on ApiException catch (error) {
+          // 404: no later card yet, so the finished one stays without an error.
+          if (error.statusCode != 404) advanceError = error.message;
+        }
+      }
       if (!ref.mounted) return;
       final now = ref.read(clockProvider)().toUtc();
       await ref.read(cacheProvider).writeEvent(event, now);
@@ -116,6 +133,7 @@ class EventController extends Notifier<EventState> {
         isRefreshing: false,
         isStale: false,
         isEmpty: false,
+        error: advanceError,
         lastSuccessfulRefresh: now,
       );
     } on ApiException catch (error) {

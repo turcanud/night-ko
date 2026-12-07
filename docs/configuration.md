@@ -21,13 +21,17 @@ Override it with `--dart-define=API_BASE_URL=<url>`; the client strips a trailin
 
 The selection lives in `common/lib/config/api_url.dart`. Because it is a compile-time constant, the Workmanager background isolate resolves the same URL as the app.
 
-## Opening a specific event
+## Which event is shown
 
-To open a particular event, including finished event 1323 when it exists in the backend, add:
+By default the app shows the organization's next event (`GET /organizations/{slug}/events/next`). When that event turns `Final`, the next refresh moves to the following card on its own, without a restart. If there is no later card yet (`404 No upcoming event`), the finished card stays on screen.
+
+To open a particular event, such as finished event 1352, add:
 
 ```sh
---route=/events/1323
+--route=/events/1352
 ```
+
+An event opened by ID stays put, even after it is `Final`.
 
 ## Flavors
 
