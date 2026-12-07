@@ -40,14 +40,14 @@ There are no user accounts. The device is identified by a random UUID stored loc
 
 Selected at compile time from `FLUTTER_APP_FLAVOR` in `common/lib/config/api_url.dart`, overridable with `--dart-define=API_BASE_URL=...`. Never use localhost: the app is tested on physical phones.
 
-Endpoints: `GET /organizations`, `GET /organizations/{slug}/events/next`, `GET /events/{id}`, `GET|PUT|DELETE /devices/{device_id}/alerts[/{fight_id}]`. The backend computes `timing_state` (`scheduled`, `starting_soon`, `live`, `finished`) and syncs a single upstream UFC event every 120 s.
+Endpoints: `GET /organizations`, `GET /organizations/{slug}/events/next`, `GET /events/{id}`, `GET|PUT|DELETE /devices/{device_id}/alerts[/{fight_id}]`. The backend computes `timing_state` (`scheduled`, `starting_soon`, `live`, `finished`) and syncs a single upstream UFC event every 120 s (30 s while it is live).
 
 ## Key patterns
 
 - `AlertCoordinator` (data layer) is the only place that decides which notifications to schedule, show, or cancel.
 - Controllers load from cache first (marked stale), then refresh; concurrent refreshes collapse into one in-flight future.
 - Alert mutations are server-first, then cache, then coordinator reconcile. DELETE 404 counts as success.
-- Polling: 60 s while any alert is not finished, otherwise 5 min; exponential backoff to 15 min; never overlapping.
+- Polling: 30 s while the event is live and any alert is not finished, 60 s for unfinished alerts otherwise, else 5 min; exponential backoff to 15 min; never overlapping.
 
 ## Quality gates
 
