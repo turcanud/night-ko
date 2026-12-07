@@ -1,17 +1,37 @@
 name: CI
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
+# A new push to the same PR cancels the previous run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  checks:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-flutter
-      - name: Check formatting, analysis, and tests
+      - uses: dart-lang/setup-dart@v1
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            ~/fvm/versions
+          key: ${{ runner.os }}-flutter-${{ hashFiles('.fvmrc', 'pubspec.lock') }}
+          restore-keys: ${{ runner.os }}-flutter-
+      - name: Install the FVM-pinned Flutter
+        run: |
+          dart pub global activate fvm
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+          "$HOME/.pub-cache/bin/fvm" install
+      - run: make get
+      - name: Format, analyze, test
         run: make check
