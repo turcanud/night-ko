@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "flutter-riverpod-expert": {
+      "commit": "f7eed9b14d587962ba48ee7910804972cd91e3cc",
+      "computedHash": "39e9477941f06b7740dd83411940bac1da6bf1546101638f861ad218a5cac3a5",
+      "skillPath": ".claude/skills/flutter-riverpod-expert/SKILL.md",
+      "source": "juparave/dotfiles",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
