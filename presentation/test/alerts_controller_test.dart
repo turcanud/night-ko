@@ -85,4 +85,26 @@ void main() {
     expect(await controller.saveAlert(testFight(), selected: false), isNull);
     expect(container.read(alertsControllerProvider).alerts, isEmpty);
   });
+
+  test('resume reconcile before alerts load keeps pending reminders', () async {
+    // Alerts not loaded yet (no or unreadable cache) but reminders are scheduled from an earlier run.
+    const key = 'night_ko.scheduled.early.13307.2026-12-05T17:45:00.000Z';
+    await preferences.setBool(key, true);
+    final container = testContainer(preferences: preferences, api: api, notifications: notifications);
+    addTearDown(container.dispose);
+
+    final controller = container.read(alertsControllerProvider.notifier);
+
+    await controller.reconcileAfterTimeZoneChange();
+    api.failAlerts = true;
+    await controller.refresh(); // offline: still never loaded
+    await controller.reconcileAfterTimeZoneChange();
+
+    expect(notifications.cancelled, isEmpty);
+    expect(preferences.getBool(key), isTrue);
+
+    api.failAlerts = false;
+    await controller.refresh(); // loaded (empty server list): now pruning is correct
+    expect(notifications.cancelled, [13307]);
+  });
 }

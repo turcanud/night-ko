@@ -156,7 +156,12 @@ class AlertsController extends Notifier<AlertsState> {
     }
   }
 
-  Future<void> reconcileAfterTimeZoneChange() => _reconcile(state.alerts, reschedule: true);
+  Future<void> reconcileAfterTimeZoneChange() async {
+    // reconcile() treats its list as complete and cancels whatever is missing; until alerts have loaded once
+    // (from cache or server), it isn't.
+    if (state.lastSuccessfulRefresh == null) return;
+    await _reconcile(state.alerts, reschedule: true);
+  }
 
   List<FightAlert> _upsert(FightAlert alert) {
     final existing = state.alerts.indexWhere((item) => item.fight.id == alert.fight.id);
