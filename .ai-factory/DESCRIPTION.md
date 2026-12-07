@@ -4,10 +4,11 @@
 
 Night KO is an Android/iOS app that tells a fight fan when a UFC bout is about to start. The user picks an organization (only UFC exists), sees the next fight card grouped by card segment, turns on alerts for one or more fights, and sets an early reminder (0–180 minutes, default 15).
 
-Two notification kinds:
+Three notification kinds:
 
 - **Early card reminder** — scheduled locally at `remind_at = card_segment_start_time − reminder_minutes`. Every fight in a segment shares that start time, so the wording must never claim an exact fight start.
-- **"Fight starting soon"** — shown once when the backend reports `fight_open_at` (walkouts have begun; round 1 typically follows 6–10 minutes later). Must fire exactly once, surviving restarts and process death.
+- **"Up next"** — shown once when the backend reports `previous_fight_over_at` (the previous bout ended; about 9 minutes before round 1). Shares the per-fight dynamic notification slot with "starting soon".
+- **"Fight starting soon"** — shown once when the backend reports `fight_open_at` (walkouts have begun; observed 0.5–5.5 minutes before round 1). Must fire exactly once, surviving restarts and process death.
 
 There are no user accounts. The device is identified by a random UUID stored locally and treated as private.
 
@@ -35,7 +36,7 @@ There are no user accounts. The device is identified by a random UUID stored loc
 ## Backend
 
 - `app_dev` / `app_test`: `https://sequential-multifaceted-darien.ngrok-free.dev`
-- `app_prod`: `https://pushed-cartoon-highland-archives.trycloudflare.com`
+- `app_prod`: `https://night-ko-api.actro.md` (named Cloudflare Tunnel)
 
 Selected at compile time from `FLUTTER_APP_FLAVOR` in `common/lib/config/api_url.dart`, overridable with `--dart-define=API_BASE_URL=...`. Never use localhost: the app is tested on physical phones.
 
