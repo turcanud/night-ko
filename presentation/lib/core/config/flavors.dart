@@ -1,7 +1,5 @@
 // ignore_for_file: constant_identifier_names
 
-import 'package:common/config/api_url.dart';
-
 enum Flavor { app_dev, app_test, app_prod }
 
 Flavor resolveFlavor(String? name) =>
@@ -26,13 +24,4 @@ class F {
   static bool get enableLogging => appFlavor == Flavor.app_dev;
 
   static bool get enableCrashReporting => appFlavor != Flavor.app_dev;
-
-  static Uri? get apiBaseUrl {
-    final value = switch (appFlavor) {
-      Flavor.app_dev => ApiUrl.dev,
-      Flavor.app_test => ApiUrl.test,
-      Flavor.app_prod => ApiUrl.prod,
-    };
-    return ApiUrl.parse(value);
-  }
 }
