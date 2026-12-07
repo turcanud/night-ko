@@ -12,14 +12,26 @@ import '../providers/event_controller.dart';
 import '../widgets/fight_list_tile.dart';
 
 class EventCardScreen extends ConsumerWidget {
-  const EventCardScreen({super.key});
+  const EventCardScreen({super.key, this.onChangeOrganization});
+
+  final VoidCallback? onChangeOrganization;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(eventControllerProvider);
     final event = state.event;
     return Scaffold(
-      appBar: AppBar(title: const Text('NEXT FIGHT CARD')),
+      appBar: AppBar(
+        title: const Text('FIGHT CARD'),
+        actions: [
+          if (onChangeOrganization != null)
+            IconButton(
+              onPressed: onChangeOrganization,
+              icon: const Icon(Icons.swap_horiz),
+              tooltip: 'Change organization',
+            ),
+        ],
+      ),
       body: SafeArea(
         child: switch ((state.isLoading, event, state.isEmpty, state.error)) {
           (true, null, _, _) => const Center(child: CircularProgressIndicator()),
@@ -45,60 +57,103 @@ class EventCardScreen extends ConsumerWidget {
   }
 }
 
-class _EventContent extends ConsumerWidget {
+class _EventContent extends ConsumerStatefulWidget {
   const _EventContent({required this.event});
 
   final FightEvent event;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_EventContent> createState() => _EventContentState();
+}
+
+class _EventContentState extends ConsumerState<_EventContent> {
+  final _currentKey = GlobalKey();
+
+  FightEvent get event => widget.event;
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(eventControllerProvider);
+    Fight? first(bool Function(Fight) test) => event.fights.where(test).firstOrNull;
+    final current =
+        first((fight) => fight.timingState == TimingState.live) ??
+        first((fight) => fight.timingState == TimingState.startingSoon) ??
+        first((fight) => fight.isUpNext);
     final alerts = ref.watch(alertsControllerProvider);
-    final groups = <_FightGroup>[];
+    final groups = <List<Fight>>[];
     for (final fight in event.fights) {
-      if (groups.isEmpty || groups.last.name != fight.cardSegment) groups.add(_FightGroup(fight.cardSegment));
-      groups.last.fights.add(fight);
+      if (groups.isEmpty || groups.last.first.cardSegment != fight.cardSegment) groups.add([]);
+      groups.last.add(fight);
     }
-    return RefreshIndicator(
+    final list = RefreshIndicator(
       onRefresh: () => ref.read(eventControllerProvider.notifier).refresh(),
-      child: ListView(
+      // ponytail: builds every tile (a card is ~15 fights) so the jump target always has a context;
+      // switch to slivers with index-based scrolling if cards ever grow large.
+      child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          const NotificationStatusBanner(),
-          StaleBanner(stale: state.isStale, error: state.error, lastSuccessfulRefresh: state.lastSuccessfulRefresh),
-          Text(event.name, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 12),
-          _EventFact(icon: Icons.schedule, text: formatLocalDateTime(event.startTime)),
-          if (event.venue != null) _EventFact(icon: Icons.stadium_outlined, text: event.venue!),
-          if (event.location.isNotEmpty) _EventFact(icon: Icons.location_on_outlined, text: event.location),
-          if (event.broadcasters.isNotEmpty) _EventFact(icon: Icons.live_tv, text: event.broadcasters),
-          _EventFact(icon: Icons.flag_outlined, text: 'Event status: ${event.status}'),
-          _EventFact(icon: Icons.sync, text: 'Backend sync: ${formatLocalDateTime(event.syncedAt)}'),
-          if (event.liveFightId != null && event.liveRoundNumber != null)
+        padding: EdgeInsets.fromLTRB(16, 8, 16, current == null ? 32 : 96),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const NotificationStatusBanner(),
+            StaleBanner(stale: state.isStale, error: state.error, lastSuccessfulRefresh: state.lastSuccessfulRefresh),
+            Text(event.name, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 12),
             _EventFact(
-              icon: Icons.sports_mma,
+              icon: Icons.schedule,
+              text: formatLocalDateTime(event.startTime, use24h: MediaQuery.alwaysUse24HourFormatOf(context)),
+            ),
+            if (event.venue != null) _EventFact(icon: Icons.stadium_outlined, text: event.venue!),
+            if (event.location.isNotEmpty) _EventFact(icon: Icons.location_on_outlined, text: event.location),
+            if (event.broadcasters.isNotEmpty) _EventFact(icon: Icons.live_tv, text: event.broadcasters),
+            _EventFact(icon: Icons.flag_outlined, text: 'Event status: ${event.status}'),
+            _EventFact(
+              icon: Icons.sync,
               text:
-                  'Live round ${event.liveRoundNumber}${event.liveRoundElapsedTime == null ? '' : ' · ${event.liveRoundElapsedTime}'}',
+                  'Updated ${formatLocalDateTime(event.syncedAt, use24h: MediaQuery.alwaysUse24HourFormatOf(context))}',
             ),
-          const SizedBox(height: 20),
-          for (final group in groups) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                group.name.toUpperCase(),
-                style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800),
+            if (event.liveFightId != null && event.liveRoundNumber != null)
+              _EventFact(
+                icon: Icons.sports_mma,
+                text:
+                    'Live round ${event.liveRoundNumber}${event.liveRoundElapsedTime == null ? '' : ' · ${event.liveRoundElapsedTime}'}',
               ),
-            ),
-            for (final fight in group.fights) _fightTile(context, ref, fight, alerts),
+            const SizedBox(height: 20),
+            for (final group in groups) ...[
+              _SegmentHeader(fight: group.first),
+              for (final fight in group)
+                if (fight == current)
+                  KeyedSubtree(key: _currentKey, child: _fightTile(context, ref, fight, alerts))
+                else
+                  _fightTile(context, ref, fight, alerts),
+            ],
+            if (event.fights.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(32),
+                child: Text('No fights have been announced yet.', textAlign: TextAlign.center),
+              ),
           ],
-          if (event.fights.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(32),
-              child: Text('No fights have been announced yet.', textAlign: TextAlign.center),
-            ),
-        ],
+        ),
       ),
+    );
+    if (current == null) return list;
+    return Stack(
+      children: [
+        list,
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: FloatingActionButton.extended(
+            onPressed: () => Scrollable.ensureVisible(
+              _currentKey.currentContext!,
+              alignment: 0.1,
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 400),
+            ),
+            icon: const Icon(Icons.arrow_downward),
+            label: Text(current.timingState == TimingState.live ? 'Jump to live fight' : 'Jump to next fight'),
+          ),
+        ),
+      ],
     );
   }
 
@@ -150,9 +205,33 @@ class _EventFact extends StatelessWidget {
   );
 }
 
-class _FightGroup {
-  _FightGroup(this.name);
+class _SegmentHeader extends StatelessWidget {
+  const _SegmentHeader({required this.fight});
 
-  final String name;
-  final fights = <Fight>[];
+  final Fight fight;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      child: Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            fight.cardSegment.toUpperCase(),
+            style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800),
+          ),
+          Text(
+            [
+              formatLocalTime(fight.cardSegmentStartTime, use24h: MediaQuery.alwaysUse24HourFormatOf(context)),
+              ?fight.cardSegmentBroadcaster,
+            ].join(' · '),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.72)),
+          ),
+        ],
+      ),
+    ),
+  );
 }

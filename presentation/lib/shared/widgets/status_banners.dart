@@ -30,7 +30,7 @@ class StaleBanner extends StatelessWidget {
     if (!stale && error == null) return const SizedBox.shrink();
     final timestamp = lastSuccessfulRefresh == null
         ? ''
-        : ' Last update: ${formatLocalDateTime(lastSuccessfulRefresh!)}.';
+        : ' Last update: ${formatLocalDateTime(lastSuccessfulRefresh!, use24h: MediaQuery.alwaysUse24HourFormatOf(context))}.';
     return _Banner(
       icon: stale ? Icons.cloud_off : Icons.error_outline,
       message: '${error ?? 'Showing saved data; it may be out of date.'}$timestamp',

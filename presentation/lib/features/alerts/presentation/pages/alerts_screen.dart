@@ -4,17 +4,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/alerts_controller.dart';
+import '../../../../app/app_providers.dart';
 import '../../../../core/formatting/date_format.dart';
 import '../../../../shared/widgets/async_error_view.dart';
 import '../../../../shared/widgets/reminder_dialog.dart';
 import '../../../../shared/widgets/status_banners.dart';
+import '../../../card/presentation/widgets/fight_list_tile.dart';
+
+/// Upcoming alerts first, soonest reminder on top; finished fights last.
+List<FightAlert> sortAlerts(List<FightAlert> alerts) => [...alerts]
+  ..sort((a, b) {
+    final finished = (a.fight.timingState == TimingState.finished ? 1 : 0).compareTo(
+      b.fight.timingState == TimingState.finished ? 1 : 0,
+    );
+    return finished != 0 ? finished : a.remindAt.compareTo(b.remindAt);
+  });
 
 class AlertsScreen extends ConsumerWidget {
-  const AlertsScreen({super.key});
+  const AlertsScreen({super.key, required this.onBrowseCard});
+
+  final VoidCallback onBrowseCard;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(alertsControllerProvider);
+    final alerts = sortAlerts(state.alerts);
     return Scaffold(
       appBar: AppBar(title: const Text('MY ALERTS')),
       body: SafeArea(
@@ -27,16 +41,18 @@ class AlertsScreen extends ConsumerWidget {
           ),
           (false, true, null) => AsyncErrorView(
             title: 'No fight alerts yet',
-            message: 'Select one or more fights from the Card tab.',
+            message: 'Turn on alerts for the fights you want to catch on the Card tab.',
             icon: Icons.notifications_none,
-            onRetry: () => ref.read(alertsControllerProvider.notifier).refresh(),
+            onRetry: onBrowseCard,
+            actionLabel: 'Browse fight card',
+            actionIcon: Icons.sports_mma,
           ),
           _ => RefreshIndicator(
             onRefresh: () => ref.read(alertsControllerProvider.notifier).refresh(),
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              itemCount: state.alerts.length + 2,
+              itemCount: alerts.length + 2,
               itemBuilder: (context, index) {
                 if (index == 0) return const NotificationStatusBanner();
                 if (index == 1) {
@@ -46,10 +62,8 @@ class AlertsScreen extends ConsumerWidget {
                     lastSuccessfulRefresh: state.lastSuccessfulRefresh,
                   );
                 }
-                return _AlertTile(
-                  alert: state.alerts[index - 2],
-                  mutating: state.mutatingFightIds.contains(state.alerts[index - 2].fight.id),
-                );
+                final alert = alerts[index - 2];
+                return _AlertTile(alert: alert, mutating: state.mutatingFightIds.contains(alert.fight.id));
               },
             ),
           ),
@@ -93,12 +107,22 @@ class _AlertTile extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text('${fight.timingLabel} · ${fight.cardSegment}'),
-            Text('Card reminder: ${formatLocalDateTime(alert.remindAt)}'),
-            Text('${alert.reminderMinutes} minutes before the card segment'),
+            const SizedBox(height: 4),
+            TimingChip(fight: fight),
+            const SizedBox(height: 10),
+            Text(
+              'Card reminder: ${formatLocalDateTime(alert.remindAt, use24h: MediaQuery.alwaysUse24HourFormatOf(context))}',
+            ),
+            Text(
+              alert.remindAt.isAfter(ref.read(clockProvider)()) || fight.timingState == TimingState.finished
+                  ? alert.reminderLabel
+                  : '${alert.reminderLabel} · reminder time has passed',
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.72)),
+            ),
             if (fight.startedAt != null && fight.timingState == TimingState.live)
-              Text('Started: ${formatLocalDateTime(fight.startedAt!)}'),
+              Text(
+                'Started: ${formatLocalDateTime(fight.startedAt!, use24h: MediaQuery.alwaysUse24HourFormatOf(context))}',
+              ),
             if (result != null && result.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
@@ -107,12 +131,13 @@ class _AlertTile extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: mutating ? null : () => _edit(context, ref),
-              icon: const Icon(Icons.edit_notifications_outlined),
-              label: const Text('Edit reminder'),
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-            ),
+            if (fight.timingState != TimingState.finished)
+              TextButton.icon(
+                onPressed: mutating ? null : () => _edit(context, ref),
+                icon: const Icon(Icons.edit_notifications_outlined),
+                label: const Text('Edit reminder'),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              ),
           ],
         ),
       ),

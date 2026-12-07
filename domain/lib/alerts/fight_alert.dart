@@ -20,6 +20,9 @@ final class FightAlert {
   final int reminderMinutes;
   final DateTime remindAt;
 
+  String get reminderLabel =>
+      reminderMinutes == 0 ? 'At ${fight.cardSegment} start' : '$reminderMinutes min before ${fight.cardSegment}';
+
   Map<String, dynamic> toJson() => {
     'fight': fight.toJson(),
     'reminder_minutes': reminderMinutes,

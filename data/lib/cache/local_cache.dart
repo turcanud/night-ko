@@ -23,7 +23,8 @@ final class LocalCache {
 
   String? get selectedOrganization => _preferences.getString(_organizationKey);
 
-  Future<void> setSelectedOrganization(String slug) => _preferences.setString(_organizationKey, slug);
+  Future<void> setSelectedOrganization(String? slug) =>
+      slug == null ? _preferences.remove(_organizationKey) : _preferences.setString(_organizationKey, slug);
 
   CachedValue<List<Organization>>? readOrganizations() => _read(
     'organizations',

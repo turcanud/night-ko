@@ -7,12 +7,16 @@ class AsyncErrorView extends StatelessWidget {
     this.message,
     required this.onRetry,
     this.icon = Icons.cloud_off,
+    this.actionLabel = 'Retry',
+    this.actionIcon = Icons.refresh,
   });
 
   final String title;
   final String? message;
   final VoidCallback onRetry;
   final IconData icon;
+  final String actionLabel;
+  final IconData actionIcon;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -31,8 +35,8 @@ class AsyncErrorView extends StatelessWidget {
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            icon: Icon(actionIcon),
+            label: Text(actionLabel),
             style: FilledButton.styleFrom(minimumSize: const Size(140, 52)),
           ),
         ],

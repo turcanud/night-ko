@@ -93,4 +93,18 @@ class SessionController extends Notifier<SessionState> {
     await ref.read(cacheProvider).setSelectedOrganization(slug);
     state = state.copyWith(selectedOrganization: slug);
   }
+
+  /// Back to the organization list; alerts are per device, so they stay.
+  Future<void> clearOrganization() async {
+    await ref.read(cacheProvider).setSelectedOrganization(null);
+    state = SessionState(
+      organizations: state.organizations,
+      selectedOrganization: null,
+      isLoading: false,
+      isStale: state.isStale,
+      error: null,
+      lastSuccessfulRefresh: state.lastSuccessfulRefresh,
+    );
+    await refresh();
+  }
 }

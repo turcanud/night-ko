@@ -22,7 +22,15 @@ class FightListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = alert != null;
     final result = fight.resultLabel;
+    // Live, up next, and starting soon fights stand out while scrolling a long card.
+    final urgent = fight.isUpNext || const {TimingState.startingSoon, TimingState.live}.contains(fight.timingState);
     return Card(
+      shape: !urgent
+          ? null
+          : RoundedRectangleBorder(
+              borderRadius: const BorderRadius.all(Radius.circular(16)),
+              side: BorderSide(color: timingColor(context, fight), width: 1.5),
+            ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -30,7 +38,7 @@ class FightListTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                _TimingChip(fight: fight),
+                TimingChip(fight: fight),
                 const Spacer(),
                 if (isMutating)
                   const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2))
@@ -57,11 +65,7 @@ class FightListTile extends StatelessWidget {
               ),
             const SizedBox(height: 6),
             Text(
-              [
-                ?fight.weightClass,
-                if (fight.possibleRounds != null) '${fight.possibleRounds} rounds',
-                ?fight.cardSegmentBroadcaster,
-              ].join(' · '),
+              [?fight.weightClass, if (fight.possibleRounds != null) '${fight.possibleRounds} rounds'].join(' · '),
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.72)),
             ),
             if (result != null && result.isNotEmpty) ...[
@@ -78,7 +82,7 @@ class FightListTile extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: isMutating ? null : onEditReminder,
                   icon: const Icon(Icons.schedule),
-                  label: Text('${alert!.reminderMinutes} min early'),
+                  label: Text(alert!.reminderLabel),
                   style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                 ),
               ),
@@ -90,20 +94,22 @@ class FightListTile extends StatelessWidget {
   }
 }
 
-class _TimingChip extends StatelessWidget {
-  const _TimingChip({required this.fight});
+Color timingColor(BuildContext context, Fight fight) => switch (fight.timingState) {
+  TimingState.live => Colors.redAccent,
+  TimingState.startingSoon => Colors.orangeAccent,
+  _ when fight.isUpNext => Colors.orangeAccent,
+  TimingState.finished => Colors.greenAccent,
+  _ => Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
+};
+
+class TimingChip extends StatelessWidget {
+  const TimingChip({super.key, required this.fight});
 
   final Fight fight;
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (fight.timingState) {
-      TimingState.live => Colors.redAccent,
-      TimingState.startingSoon => Colors.orangeAccent,
-      _ when fight.isUpNext => Colors.orangeAccent,
-      TimingState.finished => Colors.greenAccent,
-      _ => Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
-    };
+    final color = timingColor(context, fight);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
