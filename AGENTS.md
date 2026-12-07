@@ -76,5 +76,5 @@ night-ko-mobile/
   - Wrong: `git checkout main && git pull`
   - Right: First `git checkout main`, then `git pull origin main`
 - Use the FVM-pinned SDK (`fvm flutter`, `fvm dart`) and run `make check` before declaring work done.
-- Backends are tunnels only (ngrok for dev/test, Cloudflare for prod); never point the app at localhost.
+- Backends are tunnels only: every flavor uses the Cloudflare production URL unless `API_BASE_URL` names another tunnel; never point the app at localhost.
 - Project conventions in `.ai-factory/rules/base.md` override generic skills (e.g. no Riverpod code generation).

@@ -235,14 +235,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_hooks:
-    dependency: transitive
-    description:
-      name: flutter_hooks
-      sha256: b4f6eb8f13fc92523023a47d4a2e541b17827535334941f9a974f10da0797a7e
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.21.4"
   flutter_lints:
     dependency: transitive
     description:
@@ -359,14 +351,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
-  hooks_riverpod:
-    dependency: transitive
-    description:
-      name: hooks_riverpod
-      sha256: bfafc8ca13e33e191fd3c3c2e920eed08918ef669e0b4df253b401fa78f82f47
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.5.0"
   http:
     dependency: transitive
     description:

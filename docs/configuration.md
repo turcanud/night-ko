@@ -4,20 +4,13 @@
 
 ## Backend URL
 
-The app talks only to the Night KO backend. `API_BASE_URL` is chosen at compile time from the flavor:
-
-| Flavor | Backend |
-|--------|---------|
-| `app_prod` | `https://night-ko-api.actro.md` (named Cloudflare Tunnel, stable) |
-| `app_dev`, `app_test` | `https://sequential-multifaceted-darien.ngrok-free.dev` (development tunnel; works only while the developer's Mac runs ngrok) |
-
-Both work on simulators, emulators, and physical devices with no extra flags:
+The app talks only to the Night KO backend. Every flavor (`app_prod`, `app_dev`, `app_test`) uses the production backend `https://night-ko-api.actro.md` (named Cloudflare Tunnel, stable). It works on simulators, emulators, and physical devices with no extra flags:
 
 ```sh
 cd presentation && fvm flutter run --flavor app_dev
 ```
 
-Override it with `--dart-define=API_BASE_URL=<url>`; the client strips a trailing slash. The value is compiled into the app and must not contain secrets. Production must use HTTPS.
+Override it with `--dart-define=API_BASE_URL=<url>` (a tunnel URL, never localhost); the client strips a trailing slash. Development builds read and write production data, so keep test alerts few and delete them after. The value is compiled into the app and must not contain secrets. Production must use HTTPS.
 
 The selection lives in `common/lib/config/api_url.dart`. Because it is a compile-time constant, the Workmanager background isolate resolves the same URL as the app.
 

@@ -35,8 +35,7 @@ There are no user accounts. The device is identified by a random UUID stored loc
 
 ## Backend
 
-- `app_dev` / `app_test`: `https://sequential-multifaceted-darien.ngrok-free.dev`
-- `app_prod`: `https://night-ko-api.actro.md` (named Cloudflare Tunnel)
+- All flavors: `https://night-ko-api.actro.md` (named Cloudflare Tunnel); `--dart-define=API_BASE_URL` overrides it with another tunnel URL.
 
 Selected at compile time from `FLUTTER_APP_FLAVOR` in `common/lib/config/api_url.dart`, overridable with `--dart-define=API_BASE_URL=...`. Never use localhost: the app is tested on physical phones.
 
