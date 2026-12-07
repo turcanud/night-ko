@@ -1,5 +1,5 @@
 abstract final class ApiUrl {
-  static const production = 'https://pushed-cartoon-highland-archives.trycloudflare.com';
+  static const production = 'https://night-ko-api.actro.md';
   static const development = 'https://sequential-multifaceted-darien.ngrok-free.dev';
 
   // Compile-time, so the Workmanager background isolate resolves the same URL as the app.

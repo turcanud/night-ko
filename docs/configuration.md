@@ -8,8 +8,8 @@ The app talks only to the Night KO backend. `API_BASE_URL` is chosen at compile 
 
 | Flavor | Backend |
 |--------|---------|
-| `app_prod` | `https://pushed-cartoon-highland-archives.trycloudflare.com` |
-| `app_dev`, `app_test` | `https://sequential-multifaceted-darien.ngrok-free.dev` (shared development tunnel) |
+| `app_prod` | `https://night-ko-api.actro.md` (named Cloudflare Tunnel, stable) |
+| `app_dev`, `app_test` | `https://sequential-multifaceted-darien.ngrok-free.dev` (development tunnel; works only while the developer's Mac runs ngrok) |
 
 Both work on simulators, emulators, and physical devices with no extra flags:
 
