@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -16,6 +16,7 @@
 		6557FE6B55BF0FC2B30ED687 /* Flutter/app_devRelease.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 8F27F13684EF0124A12963C3 /* Flutter/app_devRelease.xcconfig */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
+		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		7BC02F25ABC137B99A423393 /* Flutter/app_testDebug.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 94B87929D4C3B08A43C20190 /* Flutter/app_testDebug.xcconfig */; };
 		8B81189E089DA9C850E77041 /* Flutter/app_prodDebug.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = A09CBD233D58E79ED2724D89 /* Flutter/app_prodDebug.xcconfig */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -28,7 +29,6 @@
 		C952567343A16E554EC8DE6E /* Runner/app_testLaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 8467ABEFCBB81743054D335B /* Runner/app_testLaunchScreen.storyboard */; };
 		D33270560F97FA579F6D91CE /* Flutter/app_prodProfile.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = C7A7B10E4EA0155C411D896D /* Flutter/app_prodProfile.xcconfig */; };
 		EA735F7880D920434761818D /* Flutter/app_prodRelease.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = E3EFA8D0A45F471BA236D0B3 /* Flutter/app_prodRelease.xcconfig */; };
-		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,6 +69,7 @@
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		8467ABEFCBB81743054D335B /* Runner/app_testLaunchScreen.storyboard */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; path = Runner/app_testLaunchScreen.storyboard; sourceTree = "<group>"; };
 		8F27F13684EF0124A12963C3 /* Flutter/app_devRelease.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Flutter/app_devRelease.xcconfig; sourceTree = "<group>"; };
@@ -84,7 +85,6 @@
 		A9E42A1A4F0C1FF6DC299A50 /* Runner/app_devLaunchScreen.storyboard */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; path = Runner/app_devLaunchScreen.storyboard; sourceTree = "<group>"; };
 		C7A7B10E4EA0155C411D896D /* Flutter/app_prodProfile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Flutter/app_prodProfile.xcconfig; sourceTree = "<group>"; };
 		E3EFA8D0A45F471BA236D0B3 /* Flutter/app_prodRelease.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Flutter/app_prodRelease.xcconfig; sourceTree = "<group>"; };
-		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -188,9 +188,6 @@
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
-			packageProductDependencies = (
-				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
-			);
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
 			buildPhases = (
@@ -208,6 +205,9 @@
 			dependencies = (
 			);
 			name = Runner;
+			packageProductDependencies = (
+				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
+			);
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
@@ -216,9 +216,6 @@
 
 /* Begin PBXProject section */
 		97C146E61CF9000F007C117D /* Project object */ = {
-			packageReferences = (
-				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */,
-			);
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
@@ -244,6 +241,9 @@
 				Base,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
+			packageReferences = (
+				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */,
+			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -305,25 +305,6 @@
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
 		};
-		6504FF920DF0B75583C56917 /* Crashlytics */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
-			);
-			name = Crashlytics;
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Swift Package Manager checks firebase-ios-sdk out next to the build products\n# (Xcode) or under build/ios (flutter build ipa).\nfor packages in \"${BUILD_DIR%/Build/*}/SourcePackages\" \"${PROJECT_DIR}/../build/ios/SourcePackages\"; do\n  run=\"$packages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n  if [ -x \"$run\" ]; then\n    exec \"$run\"\n  fi\ndone\necho \"error: Crashlytics/run not found in the Swift Package Manager checkouts.\" >&2\nexit 1\n";
-		};
 		6504FF920DF0B75583C56916 /* Firebase Setup */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -342,6 +323,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "cp \"Runner/${CONFIGURATION#*-}/GoogleService-Info.plist\" \"Runner/GoogleService-Info.plist\"\n";
+		};
+		6504FF920DF0B75583C56917 /* Crashlytics */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = Crashlytics;
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Swift Package Manager checks firebase-ios-sdk out next to the build products\n# (Xcode) or under build/ios (flutter build ipa).\nfor packages in \"${BUILD_DIR%/Build/*}/SourcePackages\" \"${PROJECT_DIR}/../build/ios/SourcePackages\"; do\n  run=\"$packages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n  if [ -x \"$run\" ]; then\n    exec \"$run\"\n  fi\ndone\necho \"error: Crashlytics/run not found in the Swift Package Manager checkouts.\" >&2\nexit 1\n";
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -560,7 +560,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = C7A7B10E4EA0155C411D896D /* Flutter/app_prodProfile.xcconfig */;
 			buildSettings = {
-				DEVELOPMENT_TEAM = KDPBQUF4JR;
+				DEVELOPMENT_TEAM = ZHB3G43QRA;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Profile-app_prod";
@@ -569,7 +569,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 0236EFE739AB66DB23BEA2BF /* Flutter/app_devDebug.xcconfig */;
 			buildSettings = {
-				DEVELOPMENT_TEAM = KDPBQUF4JR;
+				DEVELOPMENT_TEAM = ZHB3G43QRA;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Debug-app_dev";
@@ -613,7 +613,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 2C4C9413CF7C25182AE1BBF7 /* Flutter/app_testRelease.xcconfig */;
 			buildSettings = {
-				DEVELOPMENT_TEAM = KDPBQUF4JR;
+				DEVELOPMENT_TEAM = ZHB3G43QRA;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Release-app_test";
@@ -693,7 +693,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = E3EFA8D0A45F471BA236D0B3 /* Flutter/app_prodRelease.xcconfig */;
 			buildSettings = {
-				DEVELOPMENT_TEAM = KDPBQUF4JR;
+				DEVELOPMENT_TEAM = ZHB3G43QRA;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Release-app_prod";
@@ -702,7 +702,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 3097FD05A40431047DE8F072 /* Flutter/app_testProfile.xcconfig */;
 			buildSettings = {
-				DEVELOPMENT_TEAM = KDPBQUF4JR;
+				DEVELOPMENT_TEAM = ZHB3G43QRA;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Profile-app_test";
@@ -893,12 +893,14 @@
 			defaultConfigurationName = "Debug-app_dev";
 		};
 /* End XCConfigurationList section */
+
 /* Begin XCLocalSwiftPackageReference section */
 		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage;
 		};
 /* End XCLocalSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */ = {
 			isa = XCSwiftPackageProductDependency;

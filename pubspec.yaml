@@ -3,7 +3,7 @@ description: Night KO – Fight Start Alarm
 publish_to: none
 
 environment:
-  sdk: ^3.14.0
+  sdk: ^3.14.2
 
 workspace:
   - common

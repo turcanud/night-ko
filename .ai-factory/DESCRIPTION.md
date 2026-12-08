@@ -21,7 +21,7 @@ There are no user accounts. The device is identified by a random UUID stored loc
 ## Tech stack
 
 - **Language:** Dart ^3.14
-- **Framework:** Flutter 3.50.1, pinned via FVM (`.fvmrc`)
+- **Framework:** Flutter 3.50.2, pinned via FVM (`.fvmrc`)
 - **Workspace:** Pub workspace with one lockfile — `common`, `domain`, `data`, `presentation`
 - **State management:** Riverpod 3 (`flutter_riverpod`), hand-written `Notifier`s, no code generation
 - **Routing:** go_router (`/` and `/events/:id`)
