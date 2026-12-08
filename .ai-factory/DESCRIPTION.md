@@ -12,7 +12,7 @@ Three notification kinds:
 
 There are no user accounts. The device is identified by a random UUID stored locally and treated as private.
 
-**Platform limit:** there is no FCM/APNS push, so a starting-soon alert is only delivered while the app or its best-effort background refresh runs.
+**Push:** once the backend has a Firebase key, it pushes "Up next" and "starting soon" through FCM (`pushEnabled`), and the app stops showing them locally. Without push, they are delivered only while the app or its best-effort background refresh runs.
 
 ## Spec of record
 

@@ -16,6 +16,7 @@ ProviderContainer testContainer({
   required SharedPreferences preferences,
   NightKoApi? api,
   FakeNotifications? notifications,
+  Stream<String> Function()? pushTokens,
 }) => ProviderContainer(
   overrides: [
     sharedPreferencesProvider.overrideWithValue(preferences),
@@ -23,6 +24,7 @@ ProviderContainer testContainer({
     deviceIdProvider.overrideWithValue('test-device'),
     alertNotificationServiceProvider.overrideWithValue(notifications ?? FakeNotifications()),
     clockProvider.overrideWithValue(() => testNow),
+    pushTokensProvider.overrideWithValue(pushTokens ?? Stream.empty),
   ],
 );
 
@@ -199,5 +201,13 @@ final class FakeApi implements NightKoApi {
     }
     if (!alerts.containsKey(fightId)) throw const ApiException('Alert not found', statusCode: 404);
     alerts.remove(fightId);
+  }
+
+  final pushTokens = <String>[];
+
+  @override
+  Future<bool> putPushToken(String deviceId, String token) async {
+    pushTokens.add(token);
+    return true;
   }
 }

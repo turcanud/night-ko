@@ -3,10 +3,18 @@ import 'dart:io';
 import 'package:domain/alerts/alert_notification_service.dart';
 import 'package:domain/alerts/fight_alert.dart';
 import 'package:domain/alerts/notification_access.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+
+const fightAlertsChannel = AndroidNotificationChannel(
+  'night_ko.fight_alerts',
+  'Fight alerts',
+  description: 'Card reminders and fight opening alerts',
+  importance: Importance.high,
+);
 
 int earlyNotificationId(int fightId) => (fightId * 2) & 0x7fffffff;
 int startingSoonNotificationId(int fightId) => (fightId * 2 + 1) & 0x7fffffff;
@@ -38,6 +46,10 @@ final class LocalAlertNotificationService implements AlertNotificationService {
         ),
       ),
     );
+    // Created up front so an FCM push that arrives before any local notification lands on it.
+    await _plugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(fightAlertsChannel);
   }
 
   @override
@@ -121,12 +133,26 @@ final class LocalAlertNotificationService implements AlertNotificationService {
     );
   }
 
+  /// Android doesn't display FCM notifications while the app is in the foreground, so show it in the fight's slot.
+  Future<void> showPush(RemoteMessage message) async {
+    final fightId = int.tryParse('${message.data['fight_id']}');
+    final notification = message.notification;
+    if (fightId == null || notification == null) return;
+    final body = notification.body ?? '';
+    await _plugin.show(
+      id: startingSoonNotificationId(fightId),
+      title: notification.title,
+      body: body,
+      notificationDetails: _details(body),
+    );
+  }
+
   NotificationDetails _details(String body) => NotificationDetails(
     android: AndroidNotificationDetails(
-      'night_ko.fight_alerts',
-      'Fight alerts',
-      channelDescription: 'Card reminders and fight opening alerts',
-      importance: Importance.high,
+      fightAlertsChannel.id,
+      fightAlertsChannel.name,
+      channelDescription: fightAlertsChannel.description,
+      importance: fightAlertsChannel.importance,
       priority: Priority.high,
       styleInformation: BigTextStyleInformation(body),
     ),

@@ -40,6 +40,15 @@ The native flavor and Dart `Flavor` select the same environment. The app default
 
 Firebase uses the existing flavor-specific Android `google-services.json` and iOS `GoogleService-Info.plist` files. Do not run `flutterfire configure` unless intentionally replacing that setup. Crash reports include only the flavor key, not device IDs or notification contents.
 
+## Push notifications
+
+Push needs two manual steps outside this repo:
+
+1. **Server:** set `FCM_SERVICE_ACCOUNT` on the backend (see `../night-ko-api/docs/deployment.md`, "Enable push"). Until then, token registration returns `503` and the app keeps showing Up next and Starting soon locally.
+2. **iOS:** upload an APNs authentication key in the Firebase console (Project settings → Cloud Messaging → Apple app configuration). Without it, the server accepts the token but pushes never reach iPhones.
+
+The iOS app declares the Push Notifications entitlement (`ios/Runner/Runner.entitlements`) and the `remote-notification` background mode for all flavors. On Android, `AndroidManifest.xml` points FCM's default channel at `night_ko.fight_alerts`.
+
 ## See Also
 
 - [Getting Started](getting-started.md) — setup, run, and test commands

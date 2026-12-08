@@ -19,7 +19,7 @@ make check
 - **Next card at a glance** — the upcoming UFC event grouped by card segment, with records, weight classes, and broadcasters; moves to the following card once an event is final
 - **Alerts for several fights** — one switch per fight, stored per device on the backend
 - **Early card reminders** — 0–180 minutes before the card segment, scheduled locally
-- **"Fight starting soon"** — one notification when walkouts begin, never repeated
+- **"Up next" and "Fight starting soon"** — pushed by the server when the bout before ends and when walkouts begin, even with the app closed; never repeated
 - **Live and results** — live round info and outcomes as the card progresses
 - **Works offline** — cached data with a stale indicator when the backend is unreachable
 

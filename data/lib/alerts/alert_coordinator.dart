@@ -8,6 +8,9 @@ final class AlertCoordinator {
   const AlertCoordinator(this._notifications, this._preferences, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
+  /// Set by push registration; read after `reload()` so the Workmanager isolate sees the same value.
+  static const pushEnabledKey = 'night_ko.push_enabled';
+
   final AlertNotificationService _notifications;
   final SharedPreferences _preferences;
   final DateTime Function() _clock;
@@ -65,10 +68,13 @@ final class AlertCoordinator {
   }
 
   /// Shows a dynamic notification once per [key]. A denied permission does not consume the key.
+  /// With push on, the server sends it instead and only the key is recorded, so nothing shows twice.
   Future<void> _notifyOnce(String key, Future<void> Function() show) async {
     if (_preferences.getBool(key) ?? false) return;
-    if (!await _notifications.isEnabled) return;
-    await show();
+    if (!(_preferences.getBool(pushEnabledKey) ?? false)) {
+      if (!await _notifications.isEnabled) return;
+      await show();
+    }
     await _preferences.setBool(key, true);
   }
 

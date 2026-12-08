@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:common/logging/logger.dart';
 import 'package:data/device/device_identity_service.dart';
 import 'package:data/notifications/local_alert_notification_service.dart';
+import 'package:data/notifications/push_messaging.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -40,6 +41,11 @@ Future<void> bootstrap() async {
   final deviceId = await DeviceIdentityService(preferences).getOrCreate();
   final notifications = LocalAlertNotificationService();
   await notifications.initialize();
+  try {
+    await showPushInForeground(notifications);
+  } catch (error) {
+    consoleLog('Push unavailable: $error');
+  }
   try {
     await configureBackgroundRefresh();
   } catch (error) {

@@ -29,6 +29,19 @@ Cards weeks out have no segments yet. The backend sends `card_segment: "TBA"` wi
 
 When UFC assigns the segment (or shifts a segment time on fight day), a refresh brings a new `remind_at`. The early reminder is rescheduled once under the same notification ID, so no reminder is left at the old time.
 
+## Push and local signals
+
+| Signal | Delivered by |
+|--------|--------------|
+| Early card reminder | Always a local scheduled notification |
+| Up next, Fight starting soon | Firebase Cloud Messaging push when `pushEnabled` is on; otherwise local, as below |
+
+- Once notification permission is granted, the app sends its FCM token to `PUT /devices/{device_id}/push-token` on every start and on every token refresh.
+- The response sets `pushEnabled` in `SharedPreferences`: `204` turns it on, `503` (server has no Firebase key) or `422` turns it off, and `429` or a network error keeps the previous value. The Workmanager isolate reads the same value.
+- With `pushEnabled` on, `AlertCoordinator` does not show Up next or Starting soon itself. It still cancels the early reminder when they apply, clears the slot on `live`/`finished`, and records the dedup keys, so opening the app after a push never repeats it. With it off, everything works as described below.
+- **Foreground:** on Android, FCM does not display a push while the app is open, so the app shows it under the fight's dynamic slot ID on `night_ko.fight_alerts`. On iOS, the push is presented directly; no local copy is made.
+- Pushes use the `night_ko.fight_alerts` channel, which the app creates at startup, and the tag/collapse ID `fight-<id>`, so Starting soon replaces Up next.
+
 ## Shared dynamic slot
 
 Up next and starting soon use the same notification ID per fight. A later starting-soon notification replaces up next in place, and `live` or `finished` clears the slot. An unknown future timing state keeps any scheduled early reminder and sends nothing new.
@@ -45,7 +58,7 @@ The backend deletes scratched bouts together with their alerts. On the next refr
 
 ## Platform limitation
 
-Scheduled early reminders work while the app is closed, but precise `fight_open_at` alerts cannot be guaranteed while closed. That requires server-driven FCM/APNS push, which the backend does not currently provide. Reinstalling can also lose the association between server alerts and the locally persisted device ID.
+Scheduled early reminders work while the app is closed. Up next and Starting soon reach a closed app only through push, so they need the server's Firebase key (and, on iOS, the APNs key; see [Configuration](configuration.md#push-notifications)). Without push they arrive only while the app or its best-effort background refresh runs. Reinstalling can also lose the association between server alerts and the locally persisted device ID.
 
 ## See Also
 

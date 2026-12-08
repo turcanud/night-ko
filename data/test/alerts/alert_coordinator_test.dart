@@ -181,6 +181,29 @@ void main() {
     expect(startingSoonNotificationId(13307), greaterThan(earlyNotificationId(13307)));
     expect(startingSoonNotificationId(13307), lessThan(1 << 31));
   });
+
+  test('with push on, up next and starting soon cancel the early reminder but show nothing', () async {
+    await preferences.setBool(AlertCoordinator.pushEnabledKey, true);
+    final over = DateTime.utc(2026, 12, 5, 17, 50);
+    final opened = DateTime.utc(2026, 12, 5, 18, 3);
+    await coordinator().reconcile([testAlert(previousOverAt: over)]);
+    await coordinator().reconcile([testAlert(state: TimingState.startingSoon, openedAt: opened)]);
+
+    expect(notifications.upNext, isEmpty);
+    expect(notifications.shown, isEmpty);
+    expect(notifications.scheduled, isEmpty);
+    expect(notifications.cancelledEarly, [13307, 13307]);
+    // Keys are still recorded, so turning push off later doesn't replay a stale signal.
+    await preferences.setBool(AlertCoordinator.pushEnabledKey, false);
+    await coordinator().reconcile([testAlert(state: TimingState.startingSoon, openedAt: opened)]);
+    expect(notifications.shown, isEmpty);
+
+    await preferences.setBool(AlertCoordinator.pushEnabledKey, true);
+    await coordinator().reconcile([testAlert(state: TimingState.live)]);
+    await coordinator().reconcile([testAlert(state: TimingState.finished)]);
+    expect(notifications.cancelledStarting, [13307]);
+    expect(notifications.cancelledAll, [13307]);
+  });
 }
 
 final class FakeNotifications implements AlertNotificationService {

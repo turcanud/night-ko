@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:data/alerts/alert_coordinator.dart';
 import 'package:data/api/night_ko_api_client.dart';
 import 'package:data/cache/local_cache.dart';
+import 'package:data/notifications/push_messaging.dart';
 import 'package:domain/alerts/alert_notification_service.dart';
 import 'package:domain/alerts/notification_access.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,15 +41,39 @@ final notificationStatusProvider = NotifierProvider<NotificationStatusController
   NotificationStatusController.new,
 );
 
+final pushTokensProvider = Provider<Stream<String> Function()>((ref) => pushTokens);
+
 class NotificationStatusController extends Notifier<NotificationAccess?> {
+  StreamSubscription<String>? _pushTokens;
+
   @override
-  NotificationAccess? build() => null;
+  NotificationAccess? build() {
+    ref.onDispose(() => _pushTokens?.cancel());
+    return null;
+  }
 
   Future<void> refresh() async {
     state = await ref.read(alertNotificationServiceProvider).access();
+    _registerPush();
   }
 
   Future<void> request() async {
     state = await ref.read(alertNotificationServiceProvider).requestPermissions();
+    _registerPush();
+  }
+
+  /// Once permission is granted: register the FCM token on this start and on every token refresh.
+  void _registerPush() {
+    if (_pushTokens != null || state?.enabled != true) return;
+    _pushTokens = ref
+        .read(pushTokensProvider)()
+        .listen(
+          (token) => registerPushToken(
+            ref.read(apiProvider),
+            ref.read(sharedPreferencesProvider),
+            ref.read(deviceIdProvider),
+            token,
+          ),
+        );
   }
 }
