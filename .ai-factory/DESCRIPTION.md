@@ -12,7 +12,7 @@ Three notification kinds:
 
 There are no user accounts. The device is identified by a random UUID stored locally and treated as private.
 
-**Platform limit:** there is no FCM/APNS push, so a starting-soon alert is only delivered while the app or its best-effort background refresh runs.
+**Push:** once the backend has a Firebase key, it pushes "Up next" and "starting soon" through FCM (`pushEnabled`), and the app stops showing them locally. Without push, they are delivered only while the app or its best-effort background refresh runs.
 
 ## Spec of record
 
@@ -21,7 +21,7 @@ There are no user accounts. The device is identified by a random UUID stored loc
 ## Tech stack
 
 - **Language:** Dart ^3.14
-- **Framework:** Flutter 3.50.1, pinned via FVM (`.fvmrc`)
+- **Framework:** Flutter 3.50.2, pinned via FVM (`.fvmrc`)
 - **Workspace:** Pub workspace with one lockfile — `common`, `domain`, `data`, `presentation`
 - **State management:** Riverpod 3 (`flutter_riverpod`), hand-written `Notifier`s, no code generation
 - **Routing:** go_router (`/` and `/events/:id`)
@@ -35,8 +35,7 @@ There are no user accounts. The device is identified by a random UUID stored loc
 
 ## Backend
 
-- `app_dev` / `app_test`: `https://sequential-multifaceted-darien.ngrok-free.dev`
-- `app_prod`: `https://night-ko-api.actro.md` (named Cloudflare Tunnel)
+- All flavors: `https://night-ko-api.actro.md` (named Cloudflare Tunnel); `--dart-define=API_BASE_URL` overrides it with another tunnel URL.
 
 Selected at compile time from `FLUTTER_APP_FLAVOR` in `common/lib/config/api_url.dart`, overridable with `--dart-define=API_BASE_URL=...`. Never use localhost: the app is tested on physical phones.
 

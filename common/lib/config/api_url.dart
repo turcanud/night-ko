@@ -1,12 +1,9 @@
 abstract final class ApiUrl {
   static const production = 'https://night-ko-api.actro.md';
-  static const development = 'https://sequential-multifaceted-darien.ngrok-free.dev';
 
+  // Every flavor uses production unless API_BASE_URL overrides it with another tunnel URL.
   // Compile-time, so the Workmanager background isolate resolves the same URL as the app.
-  static const base = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: String.fromEnvironment('FLUTTER_APP_FLAVOR') == 'app_prod' ? production : development,
-  );
+  static const base = String.fromEnvironment('API_BASE_URL', defaultValue: production);
 
   static Uri? parse(String value) {
     if (value.isEmpty) return null;

@@ -4,12 +4,12 @@
 
 Night KO is organized around its domain: fights, events, alerts, and the timing rules that decide when a fan is notified. The domain sits at the center and knows nothing about Flutter, HTTP, `shared_preferences`, or the notification plugin. Everything else — the FastAPI backend, the on-device cache, local notifications, Workmanager, and the Flutter UI — plugs into it through interfaces (ports) that the domain declares.
 
-The app has a single bounded context (fight alerts), so the context *is* the workspace. Layers are Dart packages inside the existing Pub workspace, which makes the dependency rules enforceable by `pubspec.yaml`: a package cannot import what it does not depend on. This document prescribes the strict target; the "Legacy vs New Code Policy" section explains how existing code converges on it.
+The app has a single bounded context (fight alerts), so the context _is_ the workspace. Layers are Dart packages inside the existing Pub workspace, which makes the dependency rules enforceable by `pubspec.yaml`: a package cannot import what it does not depend on. This document prescribes the strict target; the "Legacy vs New Code Policy" section explains how existing code converges on it.
 
 ## Decision Rationale
 
 - **Project type:** Android/iOS client for per-device fight alerts backed by the Night KO FastAPI service
-- **Tech stack:** Dart ^3.14, Flutter 3.50.1, Riverpod 3, go_router, `http`, `shared_preferences`, `flutter_local_notifications`, `workmanager`
+- **Tech stack:** Dart ^3.14, Flutter 3.50.2, Riverpod 3, go_router, `http`, `shared_preferences`, `flutter_local_notifications`, `workmanager`
 - **Key factor:** the hardest logic in the app — notification timing, deduplication across restarts and isolates — must be testable with no Flutter, no plugins, and no network. Ports and an isolated application layer make that the default rather than a discipline.
 
 ## Folder Structure
@@ -98,13 +98,13 @@ common ◄── data, presentation
 
 Known gaps between the current code and this target, to close when the relevant code is next changed:
 
-| Current | Target |
-|---------|--------|
-| `NightKoApi` and `ApiException` declared in `data/lib/api/night_ko_api_client.dart` | `NightKoApi` in `domain/lib/ports/`, `BackendException` in `domain/lib/core/`; `data` keeps only `HttpNightKoApi` |
-| `AlertCoordinator` in `data`, using `SharedPreferences` directly | `ReconcileAlerts` in a new `application` package, using a `NotificationLedger` port; `PrefsNotificationLedger` adapter in `data` |
-| `LocalCache` and `DeviceIdentityService` are concrete classes consumed directly | `LocalStore` / `DeviceIdentity` ports in `domain`, adapters in `data` |
-| Controllers in `presentation` call `apiProvider` / `cacheProvider` (adapters) | Controllers call use cases from `application` |
-| `presentation/pubspec.yaml` lists `http`, `shared_preferences`, `uuid`, notification plugins | Only the composition root needs adapter packages; drop direct plugin deps from UI code |
+| Current                                                                                      | Target                                                                                                                           |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `NightKoApi` and `ApiException` declared in `data/lib/api/night_ko_api_client.dart`          | `NightKoApi` in `domain/lib/ports/`, `BackendException` in `domain/lib/core/`; `data` keeps only `HttpNightKoApi`                |
+| `AlertCoordinator` in `data`, using `SharedPreferences` directly                             | `ReconcileAlerts` in a new `application` package, using a `NotificationLedger` port; `PrefsNotificationLedger` adapter in `data` |
+| `LocalCache` and `DeviceIdentityService` are concrete classes consumed directly              | `LocalStore` / `DeviceIdentity` ports in `domain`, adapters in `data`                                                            |
+| Controllers in `presentation` call `apiProvider` / `cacheProvider` (adapters)                | Controllers call use cases from `application`                                                                                    |
+| `presentation/pubspec.yaml` lists `http`, `shared_preferences`, `uuid`, notification plugins | Only the composition root needs adapter packages; drop direct plugin deps from UI code                                           |
 
 ## Code Examples
 

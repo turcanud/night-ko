@@ -26,6 +26,9 @@ abstract interface class NightKoApi {
   Future<List<FightAlert>> getAlerts(String deviceId);
   Future<FightAlert> putAlert(String deviceId, int fightId, int reminderMinutes);
   Future<void> deleteAlert(String deviceId, int fightId);
+
+  /// `true` when the server will push for this device; `false` when it can't (503, 422). Throws on 429 and network errors.
+  Future<bool> putPushToken(String deviceId, String token);
 }
 
 final class NightKoApiClient implements NightKoApi {
@@ -87,6 +90,17 @@ final class NightKoApiClient implements NightKoApi {
   @override
   Future<void> deleteAlert(String deviceId, int fightId) => _request('DELETE', '/devices/$deviceId/alerts/$fightId');
 
+  @override
+  Future<bool> putPushToken(String deviceId, String token) async {
+    try {
+      await _request('PUT', '/devices/$deviceId/push-token', body: {'token': token});
+      return true;
+    } on ApiException catch (error) {
+      if (error.statusCode == 503 || error.statusCode == 422) return false;
+      rethrow;
+    }
+  }
+
   Future<dynamic> _request(String method, String path, {Map<String, dynamic>? body}) async {
     try {
       final request = http.Request(method, Uri.parse('$_baseUrl$path'));
@@ -98,6 +112,7 @@ final class NightKoApiClient implements NightKoApi {
       final response = await http.Response.fromStream(streamed).timeout(_timeout);
       final success = switch (method) {
         'DELETE' => response.statusCode == 204,
+        _ when path.endsWith('/push-token') => response.statusCode == 204,
         _ => response.statusCode == 200,
       };
       if (!success) throw ApiException(_errorMessage(response), statusCode: response.statusCode);

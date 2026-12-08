@@ -131,4 +131,17 @@ void main() {
     });
     expect(finished.isUpNext, isFalse);
   });
+
+  test('TBA segments label reminders against the event start', () {
+    FightAlert alert(String segment, int minutes) => FightAlert.fromJson({
+      'fight': {...fightJson, 'card_segment': segment},
+      'reminder_minutes': minutes,
+      'remind_at': '2026-12-12T20:45:00Z',
+    });
+    expect(alert('TBA', 15).fight.segmentTba, isTrue);
+    expect(alert('TBA', 15).reminderLabel, '15 min before event start');
+    expect(alert('TBA', 0).reminderLabel, 'At event start');
+    expect(alert('Prelims1', 15).reminderLabel, '15 min before Prelims1');
+    expect(alert('Prelims1', 0).reminderLabel, 'At Prelims1 start');
+  });
 }

@@ -92,6 +92,9 @@ final class Fight {
   /// `fight_over_at` of the bout before this one; set means this fight is up next (~9 min before round 1).
   final DateTime? previousFightOverAt;
 
+  /// Cards weeks out have no segments yet; the API sends `TBA` with the event start as segment start.
+  bool get segmentTba => cardSegment == 'TBA';
+
   bool get isUpNext => timingState == TimingState.scheduled && previousFightOverAt != null;
 
   String get matchup => fighters.isEmpty ? 'Fight $id' : fighters.map((fighter) => fighter.name).join(' vs ');

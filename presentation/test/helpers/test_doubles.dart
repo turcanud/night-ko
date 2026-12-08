@@ -16,6 +16,7 @@ ProviderContainer testContainer({
   required SharedPreferences preferences,
   NightKoApi? api,
   FakeNotifications? notifications,
+  Stream<String> Function()? pushTokens,
 }) => ProviderContainer(
   overrides: [
     sharedPreferencesProvider.overrideWithValue(preferences),
@@ -23,6 +24,7 @@ ProviderContainer testContainer({
     deviceIdProvider.overrideWithValue('test-device'),
     alertNotificationServiceProvider.overrideWithValue(notifications ?? FakeNotifications()),
     clockProvider.overrideWithValue(() => testNow),
+    pushTokensProvider.overrideWithValue(pushTokens ?? Stream.empty),
   ],
 );
 
@@ -133,6 +135,8 @@ final class FakeNotifications implements AlertNotificationService {
 final class FakeApi implements NightKoApi {
   List<Organization> organizations = const [Organization(slug: 'ufc', name: 'Ultimate Fighting Championship')];
   FightEvent? nextEvent = testEvent();
+  int nextCalls = 0;
+  bool failNext = false;
   final events = <int, FightEvent>{};
   final alerts = <int, FightAlert>{};
   final fights = <int, Fight>{13307: testFight()};
@@ -151,6 +155,8 @@ final class FakeApi implements NightKoApi {
 
   @override
   Future<FightEvent> getNextEvent(String organizationSlug) async {
+    nextCalls++;
+    if (failNext) throw const ApiException('Offline');
     final event = nextEvent;
     if (event == null) throw const ApiException('No upcoming event', statusCode: 404);
     return event;
@@ -195,5 +201,13 @@ final class FakeApi implements NightKoApi {
     }
     if (!alerts.containsKey(fightId)) throw const ApiException('Alert not found', statusCode: 404);
     alerts.remove(fightId);
+  }
+
+  final pushTokens = <String>[];
+
+  @override
+  Future<bool> putPushToken(String deviceId, String token) async {
+    pushTokens.add(token);
+    return true;
   }
 }

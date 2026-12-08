@@ -220,7 +220,7 @@ class _SegmentHeader extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            fight.cardSegment.toUpperCase(),
+            fight.segmentTba ? 'CARD TBA' : fight.cardSegment.toUpperCase(),
             style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800),
           ),
           Text(

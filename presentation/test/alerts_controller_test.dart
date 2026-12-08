@@ -1,7 +1,9 @@
+import 'package:data/alerts/alert_coordinator.dart';
 import 'package:data/cache/local_cache.dart';
 import 'package:domain/fights/fight.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:presentation/app/alerts_controller.dart';
+import 'package:presentation/app/app_providers.dart';
 import 'package:presentation/app/session_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -106,5 +108,28 @@ void main() {
     api.failAlerts = false;
     await controller.refresh(); // loaded (empty server list): now pruning is correct
     expect(notifications.cancelled, [13307]);
+  });
+
+  test('the push token registers only after permission is granted, once per start', () async {
+    notifications.enabled = false;
+    final container = testContainer(
+      preferences: preferences,
+      api: api,
+      notifications: notifications,
+      pushTokens: () => Stream.value('token-1'),
+    );
+    addTearDown(container.dispose);
+    final status = container.read(notificationStatusProvider.notifier);
+
+    await status.refresh();
+    await pumpEventQueue();
+    expect(api.pushTokens, isEmpty);
+
+    notifications.enabled = true;
+    await status.request();
+    await status.refresh();
+    await pumpEventQueue();
+    expect(api.pushTokens, ['token-1']);
+    expect(preferences.getBool(AlertCoordinator.pushEnabledKey), isTrue);
   });
 }

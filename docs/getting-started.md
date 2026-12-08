@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-- [FVM](https://fvm.app) — pins Flutter 3.50.1 from `.fvmrc`
+- [FVM](https://fvm.app) — pins Flutter 3.50.2 from `.fvmrc`
 - Xcode (iOS builds)
 - Android SDK (Android builds)
 
